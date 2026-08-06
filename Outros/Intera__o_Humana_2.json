@@ -1,0 +1,342 @@
+{
+  "name": "Interação Humana",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "output",
+        "key": "={{ $json.recipient }}_ai_messages_v4",
+        "options": {}
+      },
+      "id": "102298c1-5db5-4697-8ede-c0c2d86a337a",
+      "name": "Get Last AI Messages",
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        580,
+        -20
+      ],
+      "credentials": {
+        "redis": {
+          "id": "qAcAt23T8OZscW36",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f3bc5cda-a26d-41d3-a834-11df84472e68",
+              "leftValue": "={{ ($('When Executed by Another Workflow').item.json.source|| \" \").replace(/\\n/g, ' ').trim()}}",
+              "rightValue": "template",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        820,
+        -20
+      ],
+      "id": "8e3070b4-65c5-4ebb-b900-4d469b0e3f14",
+      "name": "Ignorar mensagens com botão"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -60,
+        -20
+      ],
+      "id": "65c60652-ac84-4411-ad24-d9cff65f521a",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "={{ $('Edit Fields').item.json.recipient }}_block_v0",
+        "value": "true",
+        "keyType": "string",
+        "expire": true,
+        "ttl": 6000
+      },
+      "id": "f81a5867-fe2b-48d2-9fd5-e3235d389a7f",
+      "name": "Block AI",
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        -20
+      ],
+      "credentials": {
+        "redis": {
+          "id": "qAcAt23T8OZscW36",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b6b9374c-7f12-4c7c-8f92-9168643c9ce4",
+              "leftValue": "={{ $json?.output || \"\" }}",
+              "rightValue": "={{ ($('When Executed by Another Workflow').item.json.message || '').replace(/\\n/g, ' ').trim() }}",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1060,
+        -40
+      ],
+      "id": "6dba4c07-bf41-40f6-b7a5-af95de8c2814",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "dataToSave": {
+          "values": [
+            {
+              "key": "Source",
+              "value": "={{ $json.source }}"
+            },
+            {
+              "key": "Message",
+              "value": "={{ $json.message }}"
+            },
+            {
+              "key": "Recipient",
+              "value": "={{ $json.recipient }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executionData",
+      "typeVersion": 1,
+      "position": [
+        380,
+        -20
+      ],
+      "id": "859a766d-9960-4a8b-be7f-eb897daa6285",
+      "name": "Execution Data"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b6b9374c-7f12-4c7c-8f92-9168643c9ce4",
+              "leftValue": "={{ $json?.output}}",
+              "rightValue": "={{ ($('When Executed by Another Workflow').item.json.message || '').replace(/\\n/g, ' ').trim() }}",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1340,
+        0
+      ],
+      "id": "e10e0d60-e069-4dbe-86c9-5706485aa73d",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e7753c68-e0c3-41cd-a4dd-e08a6c3792cd",
+              "name": "source",
+              "value": "={{ $json.source || $json.messageType}}",
+              "type": "string"
+            },
+            {
+              "id": "7ce9ff13-a876-455d-b24a-57b0fea19c01",
+              "name": "message",
+              "value": "={{ ($json.message || '').replace(/\\n/g, ' ').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "4de2a378-8744-4795-a51e-1e10a8441392",
+              "name": "recipient",
+              "value": "={{ $json.recipient_id || $json.sender}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        160,
+        -20
+      ],
+      "id": "db7e78a3-c195-4710-ada1-5a462360643e",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get Last AI Messages": {
+      "main": [
+        [
+          {
+            "node": "Ignorar mensagens com botão",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ignorar mensagens com botão": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Block AI": {
+      "main": [
+        []
+      ]
+    },
+    "If": {
+      "main": [
+        [],
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execution Data": {
+      "main": [
+        [
+          {
+            "node": "Get Last AI Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Block AI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Block AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Execution Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "PZbAmGdmNp6DF9Jf"
+  },
+  "versionId": "44b5fcd8-f332-4040-8377-2de534da3bd8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b2b5b6d0be1f5de4d03e2cb5edd7d4eb64cacd6f240be3360c36f8bf0a18f0a6"
+  },
+  "id": "bxkrGOk1aAsV5H0P",
+  "tags": [
+    {
+      "createdAt": "2025-02-11T19:25:55.664Z",
+      "updatedAt": "2025-02-11T19:25:55.664Z",
+      "id": "0RlQcwCVuh4R4sIM",
+      "name": "🥷🏼 Ninja Automações"
+    }
+  ]
+}

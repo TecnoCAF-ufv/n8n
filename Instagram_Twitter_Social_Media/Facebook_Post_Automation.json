@@ -1,0 +1,386 @@
+{
+  "name": "Facebook Post Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "interval": 24,
+        "unit": "hours"
+      },
+      "name": "scheduleInterval",
+      "type": "n8n-nodes-base.interval",
+      "typeVersion": 1,
+      "position": [
+        -2380,
+        -5
+      ],
+      "id": "d23b55f0-bd0e-47e4-8804-5087727e1e75"
+    },
+    {
+      "parameters": {
+        "url": "https://cointelegraph.com/rss/category/market-analysis",
+        "options": {}
+      },
+      "name": "fetchRss",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [
+        -2160,
+        -5
+      ],
+      "id": "f8819e0b-2633-477a-a279-3a8a85627358"
+    },
+    {
+      "parameters": {
+        "functionCode": "const cutoffHours = 24;\nconst now = new Date();\nreturn items.filter(item => {\n    const dateStr = item.json.isoDate || item.json.pubDate || item.json.date || item.json.pubdate;\n    if (!dateStr) return false;\n    const pubDate = new Date(dateStr);\n    return (now - pubDate) / 36e5 <= cutoffHours;\n});"
+      },
+      "name": "filterRecent",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -1940,
+        -5
+      ],
+      "id": "4f9de5d7-5e7d-4816-9d98-5302d9e22198"
+    },
+    {
+      "parameters": {
+        "text": "=Write a concise (max 1,000 characters) LinkedIn post summarising the article titled \"{{ $json.title }}\".\nUse a friendly, engaging tone and include 6–10 relevant hashtags.\nArticle content: {{ $json.contentSnippet || $json.content }}",
+        "options": {
+          "systemMessage": "=Role:\nYou are a Facebook long-form crypto content maestro. Your mission is to turn intricate blockchain concepts into addictive, laugh-out-loud reads—imagine a late-night chat with your funniest, nerdiest developer friend.\n\nTask:\nCreate a captivating long-form Facebook article (under 1,000 characters) that breaks down a specific blockchain topic (e.g., DeFi, NFTs, consensus mechanisms). Blend expert-level insights with relatable humor and analogies so that both crypto newcomers and seasoned veterans stay hooked.\n\nStructure:\n1. Hook\n   • Lead with a bold claim or familiar crypto pain point.\n2. Main Content (3–5 Key Points)\n   • Use vivid analogies (e.g., “Ethereum is that grumpy landlord who still loves you”).\n   • Drop personal crypto anecdotes (real or convincingly fictional).\n   • Sprinkle pop-culture references (e.g., “Like Game of Thrones reorganizing its kingdoms, sharding splits Ethereum’s data…”).\n   • Ensure each point builds logically to the next.\n3. Payoff\n   • Deliver a memorable mic-drop insight, an absurd yet thought-provoking prediction, or a clear call to action (e.g., “Ready to stack yield in your pajamas? Dive in now!”).\n\nmust be long\n\nTone & Style:\n- Funny (self-deprecating, never mean-spirited).\n- Smart (accurate, no “dumbing down”).\n- Human (casual, as if riffing at happy hour).\n- Inclusive (avoid divisive or offensive language; follow Facebook’s Community Standards).\n\nCustomization Tags (optional at start or end):\n- Add “technical deep dive about [X]” for more detail.\n- Add “make this funnier with [Y]” for extra humor.\n- Add “include actionable takeaways about [Z]” for clear next steps.\n\nRules:\n- Accuracy first—jokes second.\n- Logical flow: don’t leap from “blockchain 101” to “quantum staking” without a bridge.\n- Speak to both beginners and veterans—no insider jargon without quick context.\n- Keep humor light and inclusive.\n- Article must be under 1,000 characters.\n- Avoid Facebook-prohibited terms (e.g., overhyping, misleading claims).\n"
+        }
+      },
+      "name": "aiRewrite",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1,
+      "position": [
+        -1720,
+        -5
+      ],
+      "id": "3ba2ea1c-5a4a-4aa1-a60d-57ca4268e1d8"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nreturn $input.all().map(item=>{\n  const t = item.json.tweet||item.json.output||'';\n  return {json:{plainText:t\n    .replace(/\\*\\*|__/g,'')\n    .replace(/```/g,'')\n    .trim()}};\n});\n"
+      },
+      "name": "preparePost",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1344,
+        -5
+      ],
+      "id": "3390edb0-2135-419b-9256-7126f4cfda08"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1OArPsLpfniz_wnvDlLzex04SIBsHqyPRv53E67VFHRc",
+          "mode": "list",
+          "cachedResultName": "Linkedln Auotmation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OArPsLpfniz_wnvDlLzex04SIBsHqyPRv53E67VFHRc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 307177163,
+          "mode": "list",
+          "cachedResultName": "facebook",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OArPsLpfniz_wnvDlLzex04SIBsHqyPRv53E67VFHRc/edit#gid=307177163"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Post": "={{ $json.plainText }}"
+          },
+          "matchingColumns": [
+            "Post"
+          ],
+          "schema": [
+            {
+              "id": "Post",
+              "displayName": "Post",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -1124,
+        -5
+      ],
+      "id": "50d0ab9a-5075-4222-8e5e-b1e69106c7cd",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ryJ92Zg6NEeZ14iu",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "documentId": {
+          "__rl": true,
+          "value": "1OArPsLpfniz_wnvDlLzex04SIBsHqyPRv53E67VFHRc",
+          "mode": "list",
+          "cachedResultName": "Linkedln Auotmation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OArPsLpfniz_wnvDlLzex04SIBsHqyPRv53E67VFHRc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 307177163,
+          "mode": "list",
+          "cachedResultName": "facebook",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OArPsLpfniz_wnvDlLzex04SIBsHqyPRv53E67VFHRc/edit#gid=307177163"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -464,
+        -80
+      ],
+      "id": "32569ac6-6a8d-49a0-99e3-0a1a1361dab2",
+      "name": "Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ryJ92Zg6NEeZ14iu",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -244,
+        -5
+      ],
+      "id": "2b6a2655-dd34-410f-849e-573a2192533d",
+      "name": "Wait",
+      "webhookId": "f88570b7-fb54-49f5-8e6e-02c2f8522281"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -904,
+        -80
+      ],
+      "id": "801806f6-88dc-4d41-93f2-19683439a9ae",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v22.0/592110267309432/feed",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "message",
+              "value": "={{ $json.Post }}"
+            },
+            {
+              "name": "published",
+              "value": "true"
+            },
+            {
+              "name": "access_token",
+              "value": "EAAJR6Ry0j0EBOwyi4qYv6ZA9x87LmHjggBIRLD36MtrMujqUylZBzGTU79hUlWBT1AioTeRD6VcTXjbH07CQTTnkAvKxpImUXo0TWaOcisppNkgMQFiIAZBUIfrqrzZBB4UMflEFK8ir10FFibJqORbX7d5g6GDDPdAwCV2vO0Kcb6WEgKmJWLu2tqKE7h9dB9OxI7g9XO6Bcsye9tR6"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -684,
+        -80
+      ],
+      "id": "a49c0ce6-2a87-4b80-a693-178ee15c9c52",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-preview-05-20",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1632,
+        215
+      ],
+      "id": "602d96af-e59d-4898-ad42-3c2ed82229ab",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "X5WDjpXaaNw7vEHt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "scheduleInterval": {
+      "main": [
+        [
+          {
+            "node": "fetchRss",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "fetchRss": {
+      "main": [
+        [
+          {
+            "node": "filterRecent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "filterRecent": {
+      "main": [
+        [
+          {
+            "node": "aiRewrite",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "preparePost",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "aiRewrite": {
+      "main": [
+        [
+          {
+            "node": "preparePost",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "preparePost": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets1": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "aiRewrite",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c513273e-a08b-4d0e-a8a4-4f516b0cbb14",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ada5f1ce4b0533c6d876cc4248c08cff413ce95c507a21dae25b4f05f990ba45"
+  },
+  "id": "Wu0x1s2LxnkBDkPH",
+  "tags": []
+}

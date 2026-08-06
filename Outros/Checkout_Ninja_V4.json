@@ -1,0 +1,1458 @@
+{
+  "name": "Checkout Ninja V4",
+  "nodes": [
+    {
+      "parameters": {
+        "dataToSave": {
+          "values": [
+            {
+              "key": "number",
+              "value": "={{ $json.phone }}"
+            },
+            {
+              "key": "name",
+              "value": "={{ $json.name }}"
+            },
+            {
+              "key": "type",
+              "value": "={{ $json.type }}"
+            },
+            {
+              "key": "product",
+              "value": "={{ $json.product[0] }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executionData",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        180
+      ],
+      "id": "55533115-0476-4f2b-8db6-88ebedc98180",
+      "name": "Execution Data"
+    },
+    {
+      "parameters": {
+        "content": "# Tags\n### Salva nome e número para debug",
+        "height": 340,
+        "width": 220
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        0
+      ],
+      "id": "df978083-0858-439e-8dcb-a7ec0578094a",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "checkout",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -900,
+        180
+      ],
+      "id": "8aecea40-8355-4ec2-aa72-7375175e0aa2",
+      "name": "Webhook",
+      "webhookId": "65292620-70f0-41a4-b3cc-10438358e3bc"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Set Data').item.json.evo_url }}/message/sendText/{{ $('Set Data').item.json.instancia }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Set Data').item.json.api_key }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $('Set Data').item.json.phone }}\",\n  \"linkPreview\": false,\n  \"text\": \"{{ (() => {\n    return `🧱 MURAL NINJA LIBERADO\\\\n\\\\nVocê acaba de entrar no jogo.\\\\nAgora é hora de acompanhar o que ninguém vê no Instagram.\\\\n\\\\nCriei um grupo exclusivo, só eu posto. Sem papo furado:\\\\n\\\\n⚙️ Atualizações de aulas\\\\n🧠 Hacks de automação e IA\\\\n📡 Templates e atalhos antes de todo mundo\\\\n\\\\nSe quer receber tudo em primeira mão, entra aqui agora 👇\\\\n📌 https://chat.whatsapp.com/Ld5NpDfpoUf6wr8ce1yoc6\\\\n\\\\nNos vemos no mural.\\\\n– O Ninja 🥷🏼`;\n  })() }}\"\n}\n",
+        "options": {}
+      },
+      "id": "4a2cc061-6799-45d1-b924-a89496642b28",
+      "name": "Link do Mural",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        2620,
+        380
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "toEmail": "={{ $('Set Data').item.json.email }}",
+        "subject": "=Acesse o {{ $('Set Data').item.json.product }} agora mesmo!",
+        "html": "=<div style=\"font-family: Arial, sans-serif; line-height: 1.6;\">\n  <h2>🥷 Missão concluída, {{ $('Set Data').item.json.name }}!</h2>\n\n  <p>Você agora faz parte da elite do <strong>{{ $('Set Data').item.json.product }}</strong>.<br>\n  Seu treinamento oficial começa <strong>AGORA</strong>.</p>\n\n  <p>\n    🔐 <strong>Login:</strong> {{ $('Set Data').item.json.email }}<br>\n    🔑 <strong>Senha inicial:</strong> Mudar@123<br>\n    🎓 <strong>Dojo:</strong> <a href=\"https://ninja-das-automacoes.memberkit.com.br/\" target=\"_blank\">\n    https://ninja-das-automacoes.memberkit.com.br/</a>\n  </p>\n\n  <h4>⚔️ Próximos passos:</h4>\n  <ul>\n    <li>Você também vai receber seus acessos por e-mail</li>\n    <li>Se precisar, nosso clã tá a postos</li>\n  </ul>\n\n  <p><strong>Nos vemos no campo de batalha. Hora de automatizar TUDO.</strong></p>\n</div>\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2780,
+        380
+      ],
+      "id": "1027bee0-2dab-4209-958c-573000580ec9",
+      "name": "Send Email",
+      "webhookId": "02d508b8-d325-46ef-b97e-9c469ecd524b",
+      "credentials": {
+        "smtp": {
+          "id": "mObdabrFlUhg6kFg",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 40
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2460,
+        380
+      ],
+      "id": "3b87ebfb-4f54-47c7-ad35-4350fe8c7716",
+      "name": "Wait",
+      "webhookId": "bc936c4c-edf6-499d-ba80-348b210aa394"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Set Data').item.json.type }}",
+                    "rightValue": "order_refunded",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "70c4cad1-9741-4416-8b28-bfc77233794f"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "order_refunded"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ae93e88a-4e6c-4c17-88c4-16f07cc06b87",
+                    "leftValue": "={{ $('Set Data').item.json.type }}",
+                    "rightValue": "order_approved",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "order_approved"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2020,
+        180
+      ],
+      "id": "10e6edfe-7bfe-4aa1-8aba-9c2797c6e8e1",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Set Data').item.json.evo_url }}/group/updateParticipant/{{ $('Set Data').item.json.instancia }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "groupJid",
+              "value": "=120363405758904212@g.us"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Set Data').item.json.api_key }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "action",
+              "value": "remove"
+            },
+            {
+              "name": "participants",
+              "value": "={{ $('Execution Data').item.json.phone }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "797cbed7-a81b-405c-bb29-7f34ed8adbb2",
+      "name": "Kick Users",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2600,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "abandoned",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "d2cb215a-1662-4169-b879-66fb37ed2a27"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "abandoned"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2473a54c-e8af-47f5-9a99-ccaee6426543",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "order_approved",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "order_approved"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "4ecdad97-e825-45b2-b231-69ad282238f9",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "billet_created",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "billet_created"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ffed43ef-b970-483c-aed1-68d0b426438b",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "pix_created",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "pix_created"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d7193d4f-2248-4d62-903b-a17b1947d03d",
+                    "leftValue": "={{$json.type}}",
+                    "rightValue": "order_rejected",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "order_rejected"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "db989a3c-d1c1-444a-9786-f49b8c2bcc0e",
+                    "leftValue": "={{$json.type}}",
+                    "rightValue": "order_refunded",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "order_refunded"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -120,
+        120
+      ],
+      "id": "fc5b94e0-bdc1-46ac-a7c9-6d131ae1186b",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "908f03d8-ee3b-4451-97ea-0e298b6b6ba2",
+              "name": "mensagem",
+              "value": "=⚡️ {{ $json.name }}, você quase entrou pro clã dos Ninjas da Automação…\n\nMas ficou parado na porta do dojo.\n\n⚠️ Ainda dá tempo de voltar.  \nSeu acesso ao {{ $json.product }} tá esperando você finalizar:\n\n👉 https://pay.kiwify.com.br/{{ $json.checkout_link }}?utm_source=rec\n\nLembre-se: hesitar demais é o que separa um curioso de um mestre.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        -320
+      ],
+      "id": "51b4ead8-e6be-4743-bf41-3d39e04bd2c0",
+      "name": "Mensagem Carrinho Abandonado"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "eeccd784-581d-4ca5-93ad-eed9e3927f93",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        920,
+        180
+      ],
+      "id": "e00c247e-52ad-4133-865c-3d63f2d6cd7c",
+      "name": "Customer Exists?"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "customers",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "email",
+              "keyValue": "={{ $('Set Data').item.json.email }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        700,
+        180
+      ],
+      "id": "6548ea18-785e-4e01-a836-0483c7663d59",
+      "name": "Get Customer",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "LZxj06mEjchHbtrd",
+          "name": "Supabase account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "tableId": "customers",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "name",
+              "fieldValue": "={{ $('Set Data').item.json.name }}"
+            },
+            {
+              "fieldId": "email",
+              "fieldValue": "={{ $('Set Data').item.json.email }}"
+            },
+            {
+              "fieldId": "phone",
+              "fieldValue": "={{ $('Set Data').item.json.phone }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "={{ $('Set Data').item.json.type }}"
+            },
+            {
+              "fieldId": "active",
+              "fieldValue": "={{ (() => $('Set Data').item.json.type === 'order_approved')() }}"
+            },
+            {
+              "fieldId": "products",
+              "fieldValue": "={{ $('Set Data').item.json.product }}"
+            },
+            {
+              "fieldId": "utm_source",
+              "fieldValue": "={{ $('Set Data').item.json.tracking_source }}"
+            },
+            {
+              "fieldId": "utm_medium",
+              "fieldValue": "={{ $('Set Data').item.json.tracking_medium }}"
+            },
+            {
+              "fieldId": "utm_campaign",
+              "fieldValue": "={{ $('Set Data').item.json.tracking_campaign }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        280
+      ],
+      "id": "ac55d020-12d2-420d-bbd6-949c3c82d31f",
+      "name": "Create Customer",
+      "credentials": {
+        "supabaseApi": {
+          "id": "LZxj06mEjchHbtrd",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "order_id",
+              "value": "={{ $json.body.order_id || $json.body.id || '' }}",
+              "type": "string",
+              "id": "0ed99b0a-87b2-4c20-84f0-f95a7b835257"
+            },
+            {
+              "name": "order_ref",
+              "value": "={{ $json.body.order_ref || '' }}",
+              "type": "string",
+              "id": "47386b3a-2879-440a-9cb2-53f8a57b9bdb"
+            },
+            {
+              "name": "payment_method",
+              "value": "={{ $json.body.payment_method || '' }}",
+              "type": "string",
+              "id": "cbd31f37-ca0a-4e1a-bfd7-7e0db92559b8"
+            },
+            {
+              "name": "created_at",
+              "value": "={{ $json.body.created_at || '' }}",
+              "type": "string",
+              "id": "4aa075e4-541a-4b74-9e78-ac44cbe24799"
+            },
+            {
+              "name": "type",
+              "value": "={{ $json.body.webhook_event_type || $json.body.order_status || $json.body.status || '' }}",
+              "type": "string",
+              "id": "6215a4b2-3e93-4b68-a68b-74ed902c8b5a"
+            },
+            {
+              "name": "product_id",
+              "value": "={{ $json.body.Product?.product_id || $json.body.product_id || '' }}",
+              "type": "string",
+              "id": "6472e519-34b3-4845-b380-48e6b61813a6"
+            },
+            {
+              "name": "product",
+              "value": "={{ [ $json.body.Product?.product_name || $json.body.product_name || '' ] }}",
+              "type": "array",
+              "id": "159ca931-81cf-42b5-a66f-c321c88a6c6c"
+            },
+            {
+              "name": "name",
+              "value": "={{ $json.body.Customer?.full_name || $json.body.name || '' }}",
+              "type": "string",
+              "id": "391424f0-12ae-4f77-b933-025bdd3387cf"
+            },
+            {
+              "name": "email",
+              "value": "={{ $json.body.Customer?.email || $json.body.email || '' }}",
+              "type": "string",
+              "id": "48c1e340-0d82-4388-ad3d-350795178a57"
+            },
+            {
+              "name": "phone",
+              "value": "={{ $json.body.Customer?.mobile || $json.body.phone || '' }}",
+              "type": "string",
+              "id": "ed9497af-da03-4e43-a288-920b4f30683a"
+            },
+            {
+              "name": "tracking_source",
+              "value": "={{ $json.body.TrackingParameters?.utm_source || '' }}",
+              "type": "string",
+              "id": "f877da5c-a7f4-4f1d-9ec1-15cb8b41bb75"
+            },
+            {
+              "name": "tracking_medium",
+              "value": "={{ $json.body.TrackingParameters?.utm_medium || '' }}",
+              "type": "string",
+              "id": "b6f6148d-d4f6-40c2-bdb4-176aebf11334"
+            },
+            {
+              "name": "tracking_campaign",
+              "value": "={{ $json.body.TrackingParameters?.utm_campaign || '' }}",
+              "type": "string",
+              "id": "edc8379c-74b0-4eb4-8579-cff7b7cd3f4d"
+            },
+            {
+              "name": "checkout_link",
+              "value": "={{ $json.body.checkout_link || '' }}",
+              "type": "string",
+              "id": "660e8819-ff53-466a-bc43-45d46cc8b296"
+            },
+            {
+              "id": "7848ad9a-5544-4b44-a4e3-5558e0a06365",
+              "name": "evo_url",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "196d4b75-f7c9-4c66-bd78-92183db08879",
+              "name": "evo_api_key",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "d7f820d6-768b-450d-a145-d1983c378202",
+              "name": "evo_instance",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "59a03026-703a-4077-865e-64eb498651b0",
+              "name": "barcode",
+              "value": "={{ $json.body?.boleto_barcode || $json.body.pix_code || \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "fdd7ae6e-66b9-445e-a7da-1fe3b5a876e3",
+              "name": "due_date",
+              "value": "={{ $json.body.boleto_expiry_date }}",
+              "type": "string"
+            },
+            {
+              "id": "bcbc9b08-e597-42ed-83c0-7bf82a41839e",
+              "name": "amount",
+              "value": "={{(Number($('Webhook').item.json.body?.Commissions?.charge_amount) / 100).toFixed(2).replace('.', ',')}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -660,
+        180
+      ],
+      "id": "7c8d8744-999c-4a80-a37e-a87902fcfad1",
+      "name": "Set Data"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "customers",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "email",
+              "condition": "eq",
+              "keyValue": "={{ $json.email }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "status",
+              "fieldValue": "={{ $('Set Data').item.json.type }}"
+            },
+            {
+              "fieldId": "active",
+              "fieldValue": "={{ (() => {\n  const type = $('Set Data').item.json.type;\n  if (type === 'order_approved') return true;\n  if (type === 'order_refunded') return false;\n  return $json.active;\n})() }}"
+            },
+            {
+              "fieldId": "products",
+              "fieldValue": "={{ (() => {\n  const products = $json.products || [];\n  const product = $('Set Data').item.json.product?.[0];\n  const type = $('Set Data').item.json.type;\n\n  if (type === 'order_approved' && product && !products.includes(product)) {\n    return [...products, product];\n  }\n\n  return products;\n})() }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1140,
+        80
+      ],
+      "id": "e530b688-6ef3-42b2-98a3-45787a672bb5",
+      "name": "Supabase1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "LZxj06mEjchHbtrd",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Set Data').item.json.evo_url }}message/sendText/{{ $('Set Data').item.json.evo_instance }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Set Data').item.json.evo_api_key }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $('Execution Data').item.json.phone }}\",\n  \"text\": \"{{ $('Aggregate').item.json.data[0].mensagem.replace(/\\n/g, '\\\\n').replace(/\\\"/g, '\\\\\"').trim() }}\",\n  \"linkPreview\": false\n}\n",
+        "options": {}
+      },
+      "id": "2d1f7241-f746-47c2-b0d1-3d45ccbab2ab",
+      "name": "Enviar Mensagem WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1820,
+        180
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        480,
+        180
+      ],
+      "id": "84f0050d-424f-47c9-b16f-ea10ed66a8fd",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "908f03d8-ee3b-4451-97ea-0e298b6b6ba2",
+              "name": "mensagem",
+              "value": "=🥷 Missão concluída,{{ $json.name }}!\n\nVocê agora faz parte da elite do {{ $json.product[0] }}.  \nSeu treinamento oficial começa AGORA.\n\n🔐 Login: {{ $json.email }}\n🔑 Senha inicial: Mudar@123  \n🎓 Dojo: https://ninja-das-automacoes.memberkit.com.br/\n\n⚔️ Próximos passos:  \n– Você também vai receber seus acessos por e-mail \n– Se precisar, nosso clã tá a postos\n\nNos vemos no campo de batalha. Hora de automatizar TUDO.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        -120
+      ],
+      "id": "73b99ab6-b6e2-4b8c-ba67-13b40cd4061c",
+      "name": "Mensagem Compra Aprovada"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "908f03d8-ee3b-4451-97ea-0e298b6b6ba2",
+              "name": "mensagem",
+              "value": "=📢 Olá, {{ $json.name }}!\n\nSeu boleto para o curso {{ $json.product[0] }} foi gerado.\n\n🔹 Detalhes do pagamento:\n💰 Valor: R$ {{ $json.amount }}\n🏦 Vencimento: {{ $json.due_date }}\n🔗 Código do boleto: {{ $json.barcode }}\n\n📌 Importante: Seu acesso ao curso será liberado assim que o pagamento for confirmado.\n\nCaso precise de ajuda, estamos à disposição!",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        80
+      ],
+      "id": "7c347352-992a-43a2-bbab-b360604d8b92",
+      "name": "Mensagem Boleto Gerado"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "908f03d8-ee3b-4451-97ea-0e298b6b6ba2",
+              "name": "mensagem",
+              "value": "=📢 Olá, {{ $json.name }}!\n\nGeramos um pagamento via PIX para sua inscrição no curso {{ $json.product[0] }}!\n\n🔹 Detalhes:\n💰 Valor: R${{ $json.amount }}\n🏦 Copie e pague via PIX: {{ $json.barcode }}\n\n📌 Seu acesso será liberado automaticamente após a confirmação do pagamento.\n\nSe precisar de suporte, fale conosco! 😊",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        280
+      ],
+      "id": "6b61ce49-6815-496d-a829-bbb78ee5b78a",
+      "name": "Mensagem Pix Gerado"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "908f03d8-ee3b-4451-97ea-0e298b6b6ba2",
+              "name": "mensagem",
+              "value": "=⚠️ Pagamento não aprovado, {{ $json.name }}\n\nInfelizmente, seu pagamento não foi autorizado. Mas não se preocupe! Você pode tentar novamente.\n\n🔹 Opções disponíveis:\n✅ Tente novamente com outro cartão.\n✅ Escolha boleto ou PIX para finalizar sua compra.\n\nSe precisar de suporte, entre em contato. Queremos te ver automatizando seu negócio! 🚀\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        480
+      ],
+      "id": "8e37a1e9-4ddb-49f8-9ace-bba9da6bb764",
+      "name": "Mensagem Compra Recusada"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pega o texto da variável de entrada\nlet inputText =$('Aggregate').first().json.data[0].mensagem\n\n// Substitui todos os casos de **texto** para *texto*\nlet outputText = inputText.replace(/\\*\\*(.*?)\\*\\*/g, '*$1*');\n\n\n// Captura todos os links no formato Markdown [texto](link) ou links diretos\nconst urlRegex = /\\[.*?\\]\\((https?:\\/\\/[^\\s)]+)\\)|\\bhttps?:\\/\\/[^\\s)]+/g;\nlet links = [];\noutputText = outputText.replace(urlRegex, (match, p1) => {\n    let url = p1 || match; // Captura a URL correta (Markdown ou direta)\n    if (links.length === 0) { \n        links.push(url); // Mantém apenas o primeiro link\n        return url; \n    } \n    return ''; // Remove links adicionais\n});\n\n// Retorna o resultado\nreturn {\n  json: {\n    outputText: outputText\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1660,
+        180
+      ],
+      "id": "cb6bd303-a45f-4923-9838-599de1339e7f",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "908f03d8-ee3b-4451-97ea-0e298b6b6ba2",
+              "name": "mensagem",
+              "value": "=🔁 O dinheiro voltou, {{ $json.name }}.\n\nSeu reembolso de R${{ $json.amount }} já tá a caminho e deve chegar em até 5 dias úteis.\n\nAgora, me conta uma coisa:\no que te fez sair?\nSeu feedback ajuda a deixar o dojo ainda mais afiado.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        680
+      ],
+      "id": "b5eb3c1b-2474-46d1-b5da-1413ff287f98",
+      "name": "Mensagem Reembolso"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "885b0f6f-7ceb-4fb8-91f4-751ca96dc9d2",
+              "leftValue": "={{ ['Automação na Prática', 'Ninja Traffic'].includes($('Set Data').item.json.product[0]) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2240,
+        380
+      ],
+      "id": "a7fb0516-24de-424a-8a14-eac2b6158055",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "885b0f6f-7ceb-4fb8-91f4-751ca96dc9d2",
+              "leftValue": "={{ ['Ninja Academy'].includes($('Set Data').item.json.product) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2340,
+        100
+      ],
+      "id": "d5139678-a62b-4efc-b202-cb033a8e7a87",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "83656403-ec0d-404a-8295-3578d9e71853",
+              "leftValue": "={{ $json.active }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "18b0393f-392f-4164-9bed-cad739617ac3",
+              "leftValue": "={{ $('Set Data').item.json.type }}",
+              "rightValue": "abandoned",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1360,
+        80
+      ],
+      "id": "28be5d07-b63f-42fd-adb2-64a719eae195",
+      "name": "Filtra Abandoned para Usuários Ativos"
+    },
+    {
+      "parameters": {
+        "content": "## Difusor de Webhooks",
+        "height": 440,
+        "width": 300,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -220,
+        0
+      ],
+      "id": "1ee84c0f-2b5e-4bee-8473-54d60bdb343b",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "# Set\n- Puxa variáveis do Webhook\n- Variáveis da Evolution",
+        "height": 340,
+        "width": 260,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -740,
+        0
+      ],
+      "id": "2a0f61f8-4122-4bab-82cf-09393e279b97",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Cria ou Atualiza usuários",
+        "height": 440,
+        "width": 960,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        640,
+        20
+      ],
+      "id": "7d53d254-b217-4385-92c6-2f21e871c2af",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Formata e Envia mensagem",
+        "height": 440,
+        "width": 360,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1620,
+        20
+      ],
+      "id": "70f600ce-2a42-45a7-937b-4083836c28b8",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## Offboarding\nKicka usuário do grupo",
+        "height": 240,
+        "width": 640,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2180,
+        0
+      ],
+      "id": "6069a3d4-b079-4d66-977f-efd806861f88",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "## Onboarding Adicional\nEnvia dados adicionais de onboarding",
+        "height": 300,
+        "width": 740,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2180,
+        260
+      ],
+      "id": "e0471ea6-dfc5-4594-ae3b-9c2ca59d5587",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "```\n███▄▄▄▄    ▄█  ███▄▄▄▄        ▄█    ▄████████ \n███▀▀▀██▄ ███  ███▀▀▀██▄     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███ ▀███████████ \n███   ███ ███  ███   ███     ███   ███    ███ \n███   ███ ███  ███   ███     ███   ███    ███ \n ▀█   █▀  █▀    ▀█   █▀  █▄ ▄███   ███    █▀  \n                         ▀▀▀▀▀▀               \n```",
+        "height": 200,
+        "width": 520,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -740,
+        -220
+      ],
+      "id": "16ed9038-72d9-41e8-aeb8-17138692d6e7",
+      "name": "Sticky Note7"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Execution Data": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Set Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Link do Mural": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Link do Mural",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Mensagem Carrinho Abandonado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mensagem Compra Aprovada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mensagem Boleto Gerado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mensagem Pix Gerado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mensagem Compra Recusada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mensagem Reembolso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensagem Carrinho Abandonado": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Customer": {
+      "main": [
+        [
+          {
+            "node": "Customer Exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customer Exists?": {
+      "main": [
+        [
+          {
+            "node": "Supabase1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Data": {
+      "main": [
+        [
+          {
+            "node": "Execution Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Customer": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase1": {
+      "main": [
+        [
+          {
+            "node": "Filtra Abandoned para Usuários Ativos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Get Customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensagem Compra Aprovada": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensagem Boleto Gerado": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensagem Pix Gerado": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensagem Compra Recusada": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Enviar Mensagem WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensagem Reembolso": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Mensagem WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "Kick Users",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtra Abandoned para Usuários Ativos": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ef3bc20a-0826-4eb9-aef2-a861965cc044",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b2b5b6d0be1f5de4d03e2cb5edd7d4eb64cacd6f240be3360c36f8bf0a18f0a6"
+  },
+  "id": "7rSvNiq2t3LhPSOf",
+  "tags": [
+    {
+      "createdAt": "2025-02-11T19:25:55.664Z",
+      "updatedAt": "2025-02-11T19:25:55.664Z",
+      "id": "0RlQcwCVuh4R4sIM",
+      "name": "🥷🏼 Ninja Automações"
+    }
+  ]
+}

@@ -1,0 +1,665 @@
+{
+  "name": "Captando Leads como um Ninja",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "2fe60478-871e-4544-9b23-1af7bd31e9d5",
+      "name": "When clicking \"Execute Workflow\"",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        -1420,
+        1120
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://places.googleapis.com/v1/places:searchText",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Goog-FieldMask",
+              "value": "places.id,places.displayName,places.addressComponents,places.formattedAddress,places.primaryType,places.primaryTypeDisplayName,places.types,places.location,places.nationalPhoneNumber,places.rating,places.userRatingCount,places.websiteUri,places.editorialSummary,places.reviews,places.attributions,places.userRatingCount"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "textQuery",
+              "value": "={{ $json.subcat }} {{ $json.city }} cep {{ $json.zip }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "dd60d95b-97be-4864-b561-ef433a6f6920",
+      "name": "GMaps API",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -760,
+        1040
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "mWOSha9LLuk2rOem",
+          "name": "Google account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "758ff896-7cd8-4f72-bfbb-e64583c5937c",
+              "name": "places.id",
+              "type": "string",
+              "value": "={{ $json.place.id }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "b2b4cc38-284c-4337-ada7-f9e186fe9692",
+      "name": "Set Place ID",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -20,
+        980
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "place.id,places.id",
+        "options": {}
+      },
+      "id": "c13a6f24-8ff3-4bea-92da-f0a8d3bddbf9",
+      "name": "Remove Duplicates",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "position": [
+        200,
+        980
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cc0502d5-b1d9-4a3c-bfe6-7ff0ed4830d7",
+              "name": "zip",
+              "value": "20561018",
+              "type": "string"
+            },
+            {
+              "id": "68b3490e-c32d-4c93-8703-b9f785075e0a",
+              "name": "subcat",
+              "value": "clinica estetica",
+              "type": "string"
+            },
+            {
+              "id": "9c50af36-4c8c-4991-9b3a-031291101c6d",
+              "name": "city",
+              "value": "Rio de Janeiro",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9621aa94-47eb-4580-8d43-a7cd8d76eac9",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -1120,
+        1120
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the places array from the input data\nconst places = items[0]?.json?.body?.places || [];\n\n// Create an output array to hold each place as a separate item\nlet output = [];\n\nif (places.length > 0) {\n  for (let i = 0; i < places.length; i++) {\n    // For each place, push a new item into the output array\n    output.push({\n      json: {\n        place: places[i], // The individual place object\n        otherData: items[0].json.otherData || null  // Include other data or default to null\n      }\n    });\n  }\n} else {\n  // Log an error or handle the case where places array is empty or undefined\n  console.log('Places array is empty or undefined.');\n}\n\n// Return the output array, so each place becomes its own item\nreturn output;\n"
+      },
+      "id": "89a055c7-5a3f-4282-93a0-7886b7d086e3",
+      "name": "Place Array",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        -240,
+        980
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "content": "# SETTINGS",
+        "height": 311,
+        "width": 247,
+        "color": 5
+      },
+      "id": "3052043a-1589-4f81-93cb-d4e896e11d26",
+      "name": "Sticky Note8",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1200,
+        1020
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "# ATIVAÇÃO\n",
+        "height": 311,
+        "width": 247,
+        "color": 4
+      },
+      "id": "80a4d39e-7625-43c8-8fb4-c0351d60d860",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1480,
+        1020
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "# Google Maps API - Buscar Locais",
+        "height": 880,
+        "width": 1280,
+        "color": 5
+      },
+      "id": "2c02b355-c805-4867-aa2e-70e7f4bd4ea2",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -920,
+        440
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "7424452f-e208-4e7e-8144-d0c6278bc0f0",
+              "operator": {
+                "type": "object",
+                "operation": "empty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.body }}",
+              "rightValue": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6fe1cc40-b8b4-487e-bbe1-617d264d22ec",
+      "name": "If Empty",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        -500,
+        980
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "content": "### ALTERAR CREDENCIAIS E ADICIONAR O SCOPE",
+        "height": 240,
+        "width": 220
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -820,
+        960
+      ],
+      "typeVersion": 1,
+      "id": "262739cf-b0cc-4def-839a-40c4908aa928",
+      "name": "Sticky Note16"
+    },
+    {
+      "parameters": {
+        "content": "### 1 - ADICIONE O \"PLACES API\" NOS SEUS SERVIÇOS DAS CREDENCIAIS DO GOOGLE (https://console.cloud.google.com/marketplace/product/google/places-backend.googleapis.com)\n\n### 2- NO \"SCOPE\" DA CREDENCIAL OAUTH2 DA CHAMADA HTTP DO GOOGLE O LINK É ESTE: https://www.googleapis.com/auth/cloud-platform\n\n### AS OUTRAS CONFIGURAÇÕES VOCÊ DEVE COPIAR DAS CREDENCIAIS",
+        "height": 200,
+        "width": 1240
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -900,
+        580
+      ],
+      "typeVersion": 1,
+      "id": "fe2d3c1e-828a-4763-882c-a9b9d71a4a22",
+      "name": "Sticky Note17"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        1120
+      ],
+      "id": "3eed8fc1-0828-4947-b722-58aa147b30ef",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "S1zpps4U57o1WLOR",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Filtrando e Adicionando Leads no Supabase",
+        "height": 700,
+        "width": 860
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        380,
+        620
+      ],
+      "id": "b65f4dce-46fc-481e-ba6b-233534954bd7",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "=cold_outreach_leads",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "=name",
+              "keyValue": "={{$fromAI(\"name\", \"Nome do estabelecimento\", \"string\")}}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        880,
+        1160
+      ],
+      "id": "12e87689-7c5f-4bae-824b-fd143899132f",
+      "name": "Get Lead",
+      "credentials": {
+        "supabaseApi": {
+          "id": "LZxj06mEjchHbtrd",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Filtre o payload recebido da API do Google Maps.\n\nRegistre no banco de dados apenas os leads que:\n\nAinda não estejam no banco de dados (Busque usando o nome)\n\nno campo review sample, faça um resumo das reviews do estabelecimento, esse conhecimento será usado para o Outreach!\n\nNão Registre estabelcimentos que ja estão no banco de dados!\n\nPayload:\n\n{{ JSON.stringify($json.place) }}\n\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        760,
+        860
+      ],
+      "id": "17660071-7f56-46d8-b1a3-6c3417a4db5c",
+      "name": "AI Agent",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "tableId": "cold_outreach_leads",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "name",
+              "fieldValue": "={{$fromAI(\"name\", \"Nome do estabelecimento\", \"string\")}}"
+            },
+            {
+              "fieldId": "primary_type",
+              "fieldValue": "={{$fromAI(\"primary_type\", \"Tipo principal do local\", \"string\")}}"
+            },
+            {
+              "fieldId": "types",
+              "fieldValue": "={{$fromAI(\"types\", \"Lista de categorias do local\", \"string\")}}"
+            },
+            {
+              "fieldId": "phone_number",
+              "fieldValue": "={{$fromAI(\"phone_number\", \"Número de telefone do local\", \"string\")}}"
+            },
+            {
+              "fieldId": "=formatted_address",
+              "fieldValue": "={{$fromAI(\"formatted_address\", \"Endereço completo formatado\", \"string\")}}"
+            },
+            {
+              "fieldId": "street_number",
+              "fieldValue": "={{$fromAI(\"street_number\", \"Número do endereço\", \"string\")}}"
+            },
+            {
+              "fieldId": "route",
+              "fieldValue": "={{$fromAI(\"route\", \"Nome da rua\", \"string\")}}"
+            },
+            {
+              "fieldId": "neighborhood",
+              "fieldValue": "={{$fromAI(\"neighborhood\", \"Bairro\", \"string\")}}"
+            },
+            {
+              "fieldId": "city",
+              "fieldValue": "={{$fromAI(\"city\", \"Cidade\", \"string\")}}"
+            },
+            {
+              "fieldId": "state",
+              "fieldValue": "={{$fromAI(\"state\", \"Estado (sigla)\", \"string\")}}"
+            },
+            {
+              "fieldId": "country",
+              "fieldValue": "={{$fromAI(\"country\", \"País\", \"string\")}}"
+            },
+            {
+              "fieldId": "postal_code",
+              "fieldValue": "={{$fromAI(\"postal_code\", \"CEP\", \"string\")}}"
+            },
+            {
+              "fieldId": "latitude",
+              "fieldValue": "={{$fromAI(\"latitude\", \"Coordenada de latitude\", \"number\")}}"
+            },
+            {
+              "fieldId": "longitude",
+              "fieldValue": "={{$fromAI(\"longitude\", \"Coordenada de longitude\", \"number\")}}"
+            },
+            {
+              "fieldId": "rating",
+              "fieldValue": "={{$fromAI(\"rating\", \"Avaliação média do local\", \"number\")}}"
+            },
+            {
+              "fieldId": "rating_count",
+              "fieldValue": "={{$fromAI(\"rating_count\", \"Quantidade de avaliações recebidas\", \"number\")}}"
+            },
+            {
+              "fieldId": "review_sample",
+              "fieldValue": "={{$fromAI(\"review_sample\", \"Resumo das avaliações dos clientes\", \"string\")}}"
+            },
+            {
+              "fieldId": "map_url",
+              "fieldValue": "={{$fromAI(\"map_url\", \"Link direto para o local no Google Maps\", \"string\")}}"
+            },
+            {
+              "fieldId": "contacted",
+              "fieldValue": "={{$fromAI(\"contacted\", \"Lead já foi contatado?\", \"boolean\", false)}}"
+            },
+            {
+              "fieldId": "contact_method",
+              "fieldValue": "={{$fromAI(\"contact_method\", \"Meio de contato utilizado\", \"string\", \"None\")}}"
+            },
+            {
+              "fieldId": "contact_date",
+              "fieldValue": "={{$fromAI(\"contact_date\", \"Data de primeiro contato\", \"string\",\"1970-01-01T00:00:00Z\")}}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "={{$fromAI(\"status\", \"Status atual do lead\", \"string\", \"novo\")}}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        1180
+      ],
+      "id": "641355d7-2375-4bc1-84c2-6c40bd05016d",
+      "name": "Post Lead2",
+      "credentials": {
+        "supabaseApi": {
+          "id": "LZxj06mEjchHbtrd",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0497055a-9128-4d80-b054-dbffc492d94c",
+              "leftValue": "={{ $json.place.rating }}",
+              "rightValue": 3,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "11229cb2-0f9f-4d8b-ae6a-d2d954c1383a",
+              "leftValue": "={{ $json.place.nationalPhoneNumber }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "66848fb4-1372-4354-969a-9a947b3f3cd8",
+              "leftValue": "={{ $json.place.userRatingCount }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "e2977f23-ab13-461a-8e5e-4c656cd22625",
+              "leftValue": "={{(() => {\n  const raw = $json.place.nationalPhoneNumber || '';\n  const digitsOnly = raw.replace(/\\D/g, ''); // Remove parênteses, traços etc.\n  const phonePart = digitsOnly.slice(2); // Remove os dois primeiros dígitos (DDD)\n  return phonePart.startsWith('9');\n})()}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        980
+      ],
+      "id": "4f0f2099-17c7-44a2-b8e0-7b04a6bc709b",
+      "name": "Filter"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "If Empty": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Place Array",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "GMaps API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GMaps API": {
+      "main": [
+        [
+          {
+            "node": "If Empty",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Place Array": {
+      "main": [
+        [
+          {
+            "node": "Set Place ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Place ID": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking \"Execute Workflow\"": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Lead": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Lead2": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5f4ba17f-6119-4362-bf46-63c52f96c09a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b2b5b6d0be1f5de4d03e2cb5edd7d4eb64cacd6f240be3360c36f8bf0a18f0a6"
+  },
+  "id": "XRV6ZBpKk2FymPaq",
+  "tags": [
+    {
+      "createdAt": "2025-02-11T19:25:55.664Z",
+      "updatedAt": "2025-02-11T19:25:55.664Z",
+      "id": "0RlQcwCVuh4R4sIM",
+      "name": "🥷🏼 Ninja Automações"
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+Automação sem controle é um problema esperando para acontecer. **Se seu fluxo quebra e você não sabe o motivo, você está operando no escuro.**
+
+Aqui, você vai aprender a **investigar, prever e lidar com erros** no n8n, garantindo que suas automações funcionem sem surpresas.
+
+---
+
+## 🔎 **Investigando Erros**
+
+Antes de corrigir um erro, **você precisa entender o que aconteceu.** O n8n oferece algumas formas de fazer isso:
+
+✅ **Executions Log:** Acompanhe execuções anteriores e recarregue os dados diretamente no workflow.
+
+✅ **Log Streaming:** Ative logs em tempo real para monitorar eventos e falhas.
+
+✅ **Error Workflow:** Configure um fluxo que é acionado sempre que um erro ocorre.
+
+---
+
+## ⚡ **Criando um Workflow de Tratamento de Erros**
+
+O **Error Workflow** permite que você **controle o que acontece quando um erro surge.**
+
+Isso significa que, ao invés de seu fluxo simplesmente falhar, ele pode:
+
+🔹 **Enviar alertas no Slack ou e-mail** quando um erro ocorrer.
+
+🔹 **Registrar automaticamente detalhes do erro** para facilitar a correção.
+
+🔹 **Executar ações alternativas** para minimizar o impacto da falha.
+
+### **Passo a Passo para Criar um Workflow de Erro:**
+
+1️⃣ Crie um novo workflow e adicione o **Error Trigger** como primeiro nó.
+
+2️⃣ Nomeie o workflow como **Error Handler** e salve.
+
+3️⃣ No workflow principal, acesse **Configurações > Error Workflow**.
+
+4️⃣ Selecione o workflow **Error Handler** criado.
+
+5️⃣ Salve as configurações. Agora, sempre que esse workflow falhar, o **Error Handler** será acionado.
+
+📝 **Dica Ninja:** Você pode usar um **único workflow de erro para vários workflows**, centralizando o tratamento de falhas.
+
+---
+
+## 🔢 **Os Dados do Erro**
+
+Quando um workflow falha, o **Error Trigger** recebe detalhes valiosos para entender o que deu errado.
+
+🔎 Exemplo de dados retornados:
+
+```json
+json
+CopyEdit
+{
+  "execution": {
+    "id": "231",
+    "url": "https://n8n.example.com/execution/231",
+    "retryOf": "34",
+    "error": {
+      "message": "Exemplo de erro",
+      "stack": "Detalhes técnicos"
+    },
+    "lastNodeExecuted": "Node com erro",
+    "mode": "manual"
+  },
+  "workflow": {
+    "id": "1",
+    "name": "Meu Workflow"
+  }
+}
+
+```
+
+### **O que esses dados significam?**
+
+- **execution.id & execution.url** → Identificam a execução com erro.
+- **execution.error.message** → Mensagem do erro.
+- **execution.lastNodeExecuted** → Qual nó gerou o erro.
+- **execution.retryOf** → Se essa execução é uma tentativa de recuperação.
+
+Se o erro acontecer **no Trigger Node**, a estrutura dos dados muda, enviando informações específicas sobre o problema na ativação do workflow.
+
+---
+
+## 🚨 **Forçando um Erro para Teste**
+
+Quer simular uma falha para testar seu tratamento de erros? Use o **Stop And Error Node** para forçar a execução a falhar.
+
+### **Como Usar:**
+
+1️⃣ Adicione o **Stop And Error Node** ao seu workflow.
+
+2️⃣ Configure a mensagem de erro que deseja gerar.
+
+3️⃣ Rode o workflow e veja se o **Error Workflow** é acionado corretamente.
+
+🔥 **Bônus:** Configure diferentes mensagens e condições para testar vários cenários de erro.
+
+---
+
+## 🎯 **Conclusão**
+
+✅ **Investigue erros** com logs e execuções salvas.
+
+✅ **Crie um workflow de tratamento de erro** para capturar e responder falhas automaticamente.
+
+✅ **Entenda os dados de erro** para corrigir rapidamente.
+
+✅ **Teste seu sistema** com o **Stop And Error Node**.
+
+⚡ **Agora, aplique esse conhecimento no seu n8n e nunca mais perca tempo tentando descobrir onde um erro aconteceu!**

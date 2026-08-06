@@ -1,0 +1,363 @@
+{
+  "name": "Verifica Saldo na Meta",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "29758632-f0e9-4674-98f5-13208ccf0263",
+      "name": "Inicio",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        -800,
+        540
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "690fbc7a-9f15-4f70-8eef-10aa12625d55",
+              "name": "id_conta_anuncio",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "a73cc200-f79e-4ae0-85a2-d2aedee027a4",
+              "name": "limite",
+              "value": "100",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0c114be4-308e-497c-a602-22bbf4c41c08",
+      "name": "Dados Iniciais",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -580,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Dados\n- Id Conta de Anúncios\n- Limite para Aviso\n",
+        "height": 295,
+        "color": 3
+      },
+      "id": "3a167598-71ed-44f4-8307-e1d805323744",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -650,
+        405
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Monta Mensagem\nAqui é só adicionar seu método preferido de envio depois do último node:\n- Email\n- Whatsapp\n- Telegram\n- Slack \n- Etc...",
+        "height": 561,
+        "width": 804,
+        "color": 4
+      },
+      "id": "a402efc3-eedc-46a7-b839-6013fb473033",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -220,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "content": "```\n███▄▄▄▄    ▄█  ███▄▄▄▄        ▄█    ▄████████ \n███▀▀▀██▄ ███  ███▀▀▀██▄     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███ ▀███████████ \n███   ███ ███  ███   ███     ███   ███    ███ \n███   ███ ███  ███   ███     ███   ███    ███ \n ▀█   █▀  █▀    ▀█   █▀  █▄ ▄███   ███    █▀  \n                         ▀▀▀▀▀▀               \n```",
+        "height": 200,
+        "width": 540,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -780,
+        120
+      ],
+      "id": "317f9105-405e-459a-ab03-4229c0fc5dbf",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "graphApiVersion": "v20.0",
+        "node": "=act_{{ $json.id_conta_anuncio }}",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "fields",
+                "value": "=amount_spent,balance,currency,disable_reason,spend_cap,default_dsa_payor,default_dsa_beneficiary,account_status, age,business_name,is_prepay_account"
+              }
+            ]
+          }
+        }
+      },
+      "id": "ccd285c4-8452-4dc0-b655-9f6da53daf61",
+      "name": "Busca Saldo",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "position": [
+        -360,
+        540
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "2yaTMAozVkadJRYb",
+          "name": "Facebook Graph account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "326d00e6-de29-45c5-aa51-11787e25e994",
+              "leftValue": "={{ $json.is_prepay_account }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "aef312d8-7510-4cbe-9ee7-6cda56993639",
+      "name": "É Pre-Pago?1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -140,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cbb21b7b-03a4-478d-beb8-737c658d19b1",
+              "leftValue": "={{ ($json.spend_cap - $json.amount_spent)/100 }}",
+              "rightValue": "={{ $('Dados Iniciais').item.json.limite }}",
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        80,
+        460
+      ],
+      "id": "f7831f4a-0298-46de-8734-b6aa01e75040",
+      "name": "Saldo Pré"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6556f567-e834-4bc4-856f-b687b12ffc88",
+              "leftValue": "={{ $json.balance/100 }}",
+              "rightValue": "={{ $('Dados Iniciais').item.json.limite }}",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "52ac98cf-6109-4592-bca4-c1ce51fc4bf0",
+      "name": "Saldo Cartão",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        80,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f66164d4-ec6b-498c-8ffa-3a1601dbc1a8",
+              "name": "message",
+              "value": "=\"💳🚨 *Aviso Importante:*\\n\\nA conta *{{ $('Dados Iniciais').item.json.id_conta_anuncio }}*!\\nEstá com saldo abaixo de *R${{ ($('Busca Saldo').item.json.spend_cap - $('Busca Saldo').item.json.amount_spent )/100 }}*\\n\\nNessitamos de uma recarga para garantir que os anúncios continuem sendo veiculados.\\n\\nPosso gerar um novo boleto para te enviar?\"",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        300,
+        440
+      ],
+      "id": "50b87a4a-d616-47af-8473-0b273b16881d",
+      "name": "Mensagem Pré"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f66164d4-ec6b-498c-8ffa-3a1601dbc1a8",
+              "name": "message",
+              "value": "=\"💳🚨 *Aviso Importante:*\\n\\nA conta *{{ $('Dados Iniciais').item.json.id_conta_anuncio }}*!\\nEstá perto da próxima cobrança, \njá foram investidos *R${{ $('Busca Saldo').item.json.balance/100 }}*\\n\\nVerifique seu *cartão* para que não falte saldo para o pagamento.\\n\\nEstamos juntos nessa jornada de crescimento! 🚀\"",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        300,
+        640
+      ],
+      "id": "b2224c02-ef43-471d-be86-dee1fbdb86c4",
+      "name": "Mensagem Cartão"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Inicio": {
+      "main": [
+        [
+          {
+            "node": "Dados Iniciais",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados Iniciais": {
+      "main": [
+        [
+          {
+            "node": "Busca Saldo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca Saldo": {
+      "main": [
+        [
+          {
+            "node": "É Pre-Pago?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É Pre-Pago?1": {
+      "main": [
+        [
+          {
+            "node": "Saldo Pré",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Saldo Cartão",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Saldo Pré": {
+      "main": [
+        [
+          {
+            "node": "Mensagem Pré",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Saldo Cartão": {
+      "main": [
+        [
+          {
+            "node": "Mensagem Cartão",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2dda6414-1526-43dc-aa14-40461e91409f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b2b5b6d0be1f5de4d03e2cb5edd7d4eb64cacd6f240be3360c36f8bf0a18f0a6"
+  },
+  "id": "99AgpJXxhI4MO8eP",
+  "tags": [
+    {
+      "createdAt": "2025-02-11T19:25:55.664Z",
+      "updatedAt": "2025-02-11T19:25:55.664Z",
+      "id": "0RlQcwCVuh4R4sIM",
+      "name": "🥷🏼 Ninja Automações"
+    }
+  ]
+}

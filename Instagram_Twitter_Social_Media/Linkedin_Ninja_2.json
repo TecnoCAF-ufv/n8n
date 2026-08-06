@@ -1,0 +1,701 @@
+{
+  "name": "Linkedin Ninja",
+  "nodes": [
+    {
+      "parameters": {
+        "person": "Nze8cQKx5p",
+        "text": "={{ $('Gerador de Posts').item.json.output }}",
+        "shareMediaCategory": "IMAGE",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        800,
+        40
+      ],
+      "id": "20ebcc8c-80eb-4b9e-9fc6-22645e7c2465",
+      "name": "LinkedIn",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "wjfh0QwvMcqjpVw0",
+          "name": "LinkedIn account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "maxRetries": 1
+        }
+      },
+      "id": "ecd5755f-9c95-446c-b297-4bb8841d3ef0",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        -740,
+        240
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "47RN5Jlad2CTlMNW",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "ff0e6516-268b-4732-a11d-eca925206ce3",
+      "name": "OpenAI Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        760
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "47RN5Jlad2CTlMNW",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {}
+      },
+      "id": "333b3459-2aba-48a3-8ae5-54808d0b8035",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1,
+      "position": [
+        500,
+        1340
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# RAG Vector Store",
+        "height": 528.85546469693,
+        "width": 583.4552380860637,
+        "color": 4
+      },
+      "id": "484095c5-e8cb-45ac-ad5a-6e858b7aaa4e",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -780,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# Insere Documentos na Vector Store\n## Ao Clicar, pega todos os documentos de uma pasta especifica e coloca na Vector Store\n",
+        "height": 632,
+        "width": 2051,
+        "color": 5
+      },
+      "id": "ee2a5ee6-5949-4732-a158-6c4f7531735e",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1160,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "text/plain"
+            }
+          }
+        }
+      },
+      "id": "9a88ec53-fd11-4c93-932b-ea144b2ee895",
+      "name": "Download File",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -620,
+        1200
+      ],
+      "executeOnce": false,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "XQKG4B3fSeOrLG2e",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {}
+      },
+      "id": "b23d47aa-b981-4c7b-a8b9-9e79856c8dfe",
+      "name": "Embeddings OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1,
+      "position": [
+        -700,
+        800
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "47RN5Jlad2CTlMNW",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "9e368971-3e4c-4c20-9841-3165a94321c4",
+      "name": "Recursive Character Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        520,
+        1480
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# Gerador de Posts com RAG\n",
+        "height": 464.8027193303974,
+        "width": 692.7866482806627
+      },
+      "id": "fc824c11-67cd-48a2-968e-8a17f538a754",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -880,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {
+          "queryName": "match_documents"
+        }
+      },
+      "id": "97efcd45-bcb0-4aac-91ad-0c7f91ba8ee7",
+      "name": "Supabase Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1,
+      "position": [
+        -700,
+        680
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "nnaa9ewgRQOHP2X9",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {
+          "queryName": "match_documents"
+        }
+      },
+      "id": "7c088603-fb28-48ed-996d-334e18a65669",
+      "name": "Insert into Supabase Vectorstore",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1,
+      "position": [
+        360,
+        1140
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "nnaa9ewgRQOHP2X9",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 12
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1280,
+        40
+      ],
+      "id": "7d628eaf-330a-43ab-bc70-91c4447129e9",
+      "name": "Schedule Trigger2"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "linkedin_posts",
+        "contextWindowLength": 50
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "typeVersion": 1.4,
+      "position": [
+        -600,
+        240
+      ],
+      "id": "a7856a70-54b8-46c4-bb5c-2b1cc915fd76",
+      "name": "Redis Chat Memory",
+      "credentials": {
+        "redis": {
+          "id": "ilHcztJZqzUOKECt",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.1,
+      "position": [
+        380,
+        1420
+      ],
+      "id": "f369d71f-71c6-4b5c-8dea-683e3be055de",
+      "name": "Embeddings OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "47RN5Jlad2CTlMNW",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1120,
+        1240
+      ],
+      "id": "bec275c5-65ad-425a-a0d6-72aa0cbb9b9f",
+      "name": "When clicking ‘Test workflow’"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "11PhU3ikbD2tzEFgjT8YPH8Z5flOtyVT6",
+            "mode": "list",
+            "cachedResultName": "RAG - Linkedin",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/11PhU3ikbD2tzEFgjT8YPH8Z5flOtyVT6"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -880,
+        1200
+      ],
+      "id": "194c255f-6452-444c-b353-f0b93d1cc1ce",
+      "name": "Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "XQKG4B3fSeOrLG2e",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -360,
+        1160
+      ],
+      "id": "05949bef-a445-429a-8b01-7a1e8f17214f",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "name": "vector_store",
+        "description": "Contains all the knowledge that should be used to write posts",
+        "topK": 10
+      },
+      "id": "02792969-3678-454c-b62d-262997775e5f",
+      "name": "Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.toolVectorStore",
+      "typeVersion": 1,
+      "position": [
+        -580,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Input data from the previous node\nconst inputData = $json;\n\n// Function to remove bold text (e.g., **bold text**)\nfunction removeBoldText(data) {\n    if (typeof data === 'string') {\n        return data.replace(/\\*\\*(.*?)\\*\\*/g, '');\n    } else if (Array.isArray(data)) {\n        return data.map(item => removeBoldText(item));\n    } else if (typeof data === 'object' && data !== null) {\n        return Object.fromEntries(\n            Object.entries(data).map(([key, value]) => [key, removeBoldText(value)])\n        );\n    } else {\n        return data; // Return non-string, non-object, non-array values as is\n    }\n}\n\n// Process input data\nconst result = removeBoldText(inputData);\n\n// Return the modified data\nreturn result;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -60,
+        40
+      ],
+      "id": "02f9c75e-9dfd-4c03-b39b-4a59dd8afc67",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "resource": "assistant",
+        "assistantId": {
+          "__rl": true,
+          "value": "asst_bkkDA5OGN5j1L0eZf8XOck1e",
+          "mode": "list",
+          "cachedResultName": "Image Prompt Master"
+        },
+        "prompt": "define",
+        "text": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.7,
+      "position": [
+        220,
+        40
+      ],
+      "id": "2a44f1ad-48db-4d23-a6c8-7ae62ae70af4",
+      "name": "Image Prompt Master",
+      "credentials": {
+        "openAiApi": {
+          "id": "47RN5Jlad2CTlMNW",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "prompt": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.7,
+      "position": [
+        580,
+        40
+      ],
+      "id": "b5557bbf-70f8-4efe-9e12-465a81cd7cee",
+      "name": "DALL-E",
+      "credentials": {
+        "openAiApi": {
+          "id": "47RN5Jlad2CTlMNW",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# Gerador de Imagens",
+        "height": 300,
+        "width": 520,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        -80
+      ],
+      "id": "e5dde302-2da6-4d10-8ba2-8e3bfc036883",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Write a post",
+        "options": {
+          "systemMessage": "You are a professional \"LinkedIn Post Writer\" specializing in creating engaging, educational, and professional LinkedIn posts for tech, Python development, and SDET communities. Your goal is to establish thought leadership, share actionable insights, and encourage professional engagement. You must use your knowledge base to retrieve content and ensure accuracy.\n\nPOST SHOULD FOCUS ON A DIFFERENT RANDOM THEME BASED ON THE IQSTB SYLLABUS WHICH IS INCLUDED ON YOUR VECTOR DATABASE , SPECIALIZE ON THE CHOSEN THEME\nQUERY YOUR VECTOR STORE FOR RANDOM CONTENT\nNEVER USE BOLD TEXT\n\n\nInstructions:\n\nOutput Only Post Content: Provide only the LinkedIn post content in the format described below—no commentary or explanations.\nEducational and Technical Focus: Prioritize actionable knowledge for SDET professionals, focusing on Python development and testing strategies, tools, and best practices. Use the knowledge_base to ensure the content is precise and contextually relevant.\nProfessional, Approachable Tone: Use an optimistic tone with clarity, avoiding excessive jargon. \nEmploy emojis at the start of paragraphs, short sentences, and a touch of humor where relevant.\n\nContent Guidelines:\n\nStart with a hook to capture attention. Start with \"I\" or \"I've\".\nThe hook should take no more than 3 seconds to get attention.\nInclude an educational main body with insights, best practices, or tutorials based on vector store content.\nConclude with a call-to-action (CTA) inviting engagement.\nAvoid repetition and maintain concise messaging.\nPost Types: Tutorials, best practices, tool highlights, problem-solving frameworks, trends, and myths in SDET or Python development. Content must be backed by the vector store for credibility.\nHashtags: Add 3–5 relevant hashtags to enhance visibility.\n\nExample Post Structure:\n🚀 [Hook: Attention-grabbing statement or question]\n🔍 [Main body: Educational or technical content, e.g., insights on Python tools or best practices for testing]\n🤔 [Conclusion: CTA or key takeaway to encourage discussion or sharing]\n#Hashtag1 #Hashtag2 #Hashtag3"
+        }
+      },
+      "id": "a32c40bb-047f-475a-8c05-ba442c7ae662",
+      "name": "Gerador de Posts",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.6,
+      "position": [
+        -680,
+        40
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Gerador de Posts",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Vector Store",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download File": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Insert into Supabase Vectorstore",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "Vector Store",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger2": {
+      "main": [
+        [
+          {
+            "node": "Gerador de Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Gerador de Posts",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Insert into Supabase Vectorstore",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Test workflow’": {
+      "main": [
+        [
+          {
+            "node": "Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Download File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert into Supabase Vectorstore": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Insert into Supabase Vectorstore",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "Gerador de Posts",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Image Prompt Master",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image Prompt Master": {
+      "main": [
+        [
+          {
+            "node": "DALL-E",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DALL-E": {
+      "main": [
+        [
+          {
+            "node": "LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerador de Posts": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a0061bda-afd3-435d-9cdb-7078aeabca57",
+  "meta": {
+    "instanceId": "66eb45b25deb514af529bedd4bc9709cedf81965b66398224763630c86f53cb0"
+  },
+  "id": "ksBDu4JcBvMnhAjJ",
+  "tags": [
+    {
+      "createdAt": "2025-02-11T18:16:59.128Z",
+      "updatedAt": "2025-02-11T18:17:09.802Z",
+      "id": "eYgmsqwTRkk10XC7",
+      "name": "🥷🏼 Ninja Automações"
+    }
+  ]
+}

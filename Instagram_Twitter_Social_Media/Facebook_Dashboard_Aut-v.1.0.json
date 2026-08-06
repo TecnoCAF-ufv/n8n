@@ -1,0 +1,1699 @@
+{
+  "name": "Facebook - Dashboard Automático",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$node[\"Challenge\"].json[\"query\"][\"hub.verify_token\"]}}",
+              "value2": "asl"
+            }
+          ]
+        }
+      },
+      "id": "bc83461f-8346-4b8b-8799-bb464be82b9b",
+      "name": "Verificar token",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        720,
+        720
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{$node[\"Challenge\"].json[\"query\"][\"hub.challenge\"]}}",
+        "options": {}
+      },
+      "id": "d132671b-0700-4475-acb7-84ea7eeb2e09",
+      "name": "Resposta do token",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [
+        920,
+        620
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Para validar o Webhook do Facebook",
+        "height": 443.203125,
+        "width": 647.71484375
+      },
+      "id": "fc32c952-089b-498f-901a-3b45c241337b",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        460,
+        560
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "path": "automacao-facebook-ads",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "65000030-a349-41cb-9403-75dbd815d187",
+      "name": "Challenge",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        500,
+        720
+      ],
+      "webhookId": "faf36f87-3dd8-4e2c-a944-1221f5bef9e8",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Recebe Lead cadastrado no Formulário",
+        "height": 282.72950819672144,
+        "width": 1070.5792389989806
+      },
+      "id": "b57bf928-4b41-4105-af64-02a6fd667a30",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        460,
+        1180
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "graphApiVersion": "=v16.0",
+        "node": "={{ $node[\"Facebook Trigger\"].json[\"changes\"][0][\"value\"][\"leadgen_id\"] }}",
+        "options": {
+          "fields": {
+            "field": [
+              {
+                "name": "field_data"
+              },
+              {
+                "name": "ad_id"
+              },
+              {
+                "name": "ad_name"
+              },
+              {
+                "name": "adset_name"
+              },
+              {
+                "name": "campaign_name"
+              },
+              {
+                "name": "platform"
+              }
+            ]
+          }
+        }
+      },
+      "id": "d70cc79e-db31-49b0-b792-2de52af5575d",
+      "name": "Dados do Lead",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "position": [
+        840,
+        1280
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "40",
+          "name": "Facebook Graph - Dashboard - Token de usuário"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "graphApiVersion": "=v16.0",
+        "node": "={{$node[\"Dados do Lead\"].json[\"ad_id\"]}}",
+        "options": {
+          "fields": {
+            "field": [
+              {
+                "name": "creative"
+              },
+              {
+                "name": "insights"
+              },
+              {
+                "name": "targeting"
+              }
+            ]
+          }
+        }
+      },
+      "id": "4f472e3f-6cd5-4ec3-ba9d-5d600f579c21",
+      "name": "Anúncio",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "position": [
+        1020,
+        1280
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "40",
+          "name": "Facebook Graph - Dashboard - Token de usuário"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "graphApiVersion": "=v16.0",
+        "node": "={{ $node[\"Anúncio\"].json[\"creative\"][\"id\"] }}",
+        "options": {
+          "fields": {
+            "field": [
+              {
+                "name": "title"
+              },
+              {
+                "name": "instagram_permalink_url"
+              }
+            ]
+          }
+        }
+      },
+      "id": "b30afe15-690a-4d3c-9b0e-3c612d196a39",
+      "name": "Criativo",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "position": [
+        1200,
+        1280
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "40",
+          "name": "Facebook Graph - Dashboard - Token de usuário"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "appId": "12313213213123",
+        "object": "page",
+        "fields": [
+          "leadgen"
+        ],
+        "options": {}
+      },
+      "id": "f468b12c-615d-44f1-8433-09fc682b6a9f",
+      "name": "Facebook Trigger",
+      "type": "n8n-nodes-base.facebookTrigger",
+      "position": [
+        500,
+        1280
+      ],
+      "webhookId": "6c111e0f-2d87-4003-a58f-93eeb65828e7",
+      "typeVersion": 1,
+      "credentials": {
+        "facebookGraphAppApi": {
+          "id": "34",
+          "name": "Facebook Graph (App) - ASL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "16aLuGSozTVDTp_2rk2I4BCVo5E6ASo6nNGyVTXDhRDM",
+          "mode": "list",
+          "cachedResultName": "Planilha Facebook",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/16aLuGSozTVDTp_2rk2I4BCVo5E6ASo6nNGyVTXDhRDM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 872369783,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/16aLuGSozTVDTp_2rk2I4BCVo5E6ASo6nNGyVTXDhRDM/edit#gid=872369783"
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "Data",
+              "fieldValue": "={{ $node[\"Formata data\"].json[\"Data e Hora\"] }}"
+            },
+            {
+              "fieldId": "Nome",
+              "fieldValue": "={{ $node[\"Dados do Lead\"].json[\"field_data\"][2][\"values\"][0] }}"
+            },
+            {
+              "fieldId": "E-mail",
+              "fieldValue": "={{ $node[\"Dados do Lead\"].json[\"field_data\"][0][\"values\"][0] }}"
+            },
+            {
+              "fieldId": "Telefone",
+              "fieldValue": "={{ $node[\"Dados do Lead\"].json[\"field_data\"][1][\"values\"][0].replace(\"+\",\"\") }}"
+            },
+            {
+              "fieldId": "Plataforma",
+              "fieldValue": "={{$node[\"Dados do Lead\"].json[\"platform\"] == \"fb\" ? \"Facebook\" : \"Instagram\"}}"
+            },
+            {
+              "fieldId": "Campanha",
+              "fieldValue": "={{ $node[\"Dados do Lead\"].json[\"campaign_name\"] }}"
+            },
+            {
+              "fieldId": "Conjunto de Anúncio",
+              "fieldValue": "={{ $node[\"Dados do Lead\"].json[\"adset_name\"] }}"
+            },
+            {
+              "fieldId": "Anúncio",
+              "fieldValue": "={{ $node[\"Dados do Lead\"].json[\"ad_name\"] }}"
+            },
+            {
+              "fieldId": "Título do Anúncio",
+              "fieldValue": "={{ $node[\"Criativo\"].json[\"title\"] }}"
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "USER_ENTERED"
+        }
+      },
+      "id": "e2fa93b8-07bf-4183-8a11-308f7b86a827",
+      "name": "Planilha de Formulário",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1380,
+        1280
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleApi": {
+          "id": "1",
+          "name": "Google API - Curso n8n - Conta de Serviço"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "graphApiVersion": "={{ $node[\"Configurações\"].json[\"Versao do APP\"] }}",
+        "node": "=act_{{ $node[\"Configurações\"].json[\"Conta de Anúncio ID\"] }}/insights",
+        "options": {
+          "fields": {
+            "field": [
+              {
+                "name": "impressions"
+              },
+              {
+                "name": "clicks"
+              },
+              {
+                "name": "cpc"
+              },
+              {
+                "name": "cpm"
+              },
+              {
+                "name": "ctr"
+              },
+              {
+                "name": "ad_name"
+              },
+              {
+                "name": "adset_name"
+              },
+              {
+                "name": "campaign_name"
+              },
+              {
+                "name": "frequency"
+              },
+              {
+                "name": "reach"
+              },
+              {
+                "name": "objective"
+              },
+              {
+                "name": "inline_link_clicks"
+              },
+              {
+                "name": "cost_per_unique_inline_link_click"
+              },
+              {
+                "name": "spend"
+              },
+              {
+                "name": "inline_link_click_ctr"
+              },
+              {
+                "name": "inline_post_engagement"
+              }
+            ]
+          },
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "level",
+                "value": "ad"
+              },
+              {
+                "name": "date_preset",
+                "value": "={{ $node[\"Configurações\"].json[\"Intervalo das Métricas\"] }}"
+              },
+              {
+                "name": "sort",
+                "value": "date_start_ascending"
+              },
+              {
+                "name": "time_increment",
+                "value": "1"
+              },
+              {
+                "name": "limit",
+                "value": "1000"
+              }
+            ]
+          }
+        }
+      },
+      "id": "436ef364-bb2e-4f6e-b720-8033172e4670",
+      "name": "Insight",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "position": [
+        540,
+        1640
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "40",
+          "name": "Facebook Graph - Dashboard - Token de usuário"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "id": "5d059f41-ecd7-46c8-809e-bff6ee88e1c7",
+      "name": "Intervalo",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        1380,
+        1640
+      ],
+      "webhookId": "0d5c3e95-e82c-43e7-8f7a-3279a5c8c8fa",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "batchSize": "=1",
+        "options": {
+          "reset": false
+        }
+      },
+      "id": "15063cea-c94d-4864-998e-9ef6ad339f31",
+      "name": "Repetir",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        960,
+        1640
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field\n// called 'myNewField' to the JSON of each one\nvar novo = [];\nfor (const item of $input.all()) {\n  novo = item.json.data;\n}\n\nreturn novo;"
+      },
+      "id": "94749f97-0b4c-491f-aa66-15aeaf28d1b8",
+      "name": "Desmembrar",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        740,
+        1640
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "graphApiVersion": "={{ $node[\"Configurações\"].json[\"Versao do APP\"] }}",
+        "node": "=act_{{ $node[\"Configurações\"].json[\"Conta de Anúncio ID\"] }}/insights",
+        "options": {
+          "fields": {
+            "field": [
+              {
+                "name": "video_p100_watched_actions"
+              },
+              {
+                "name": "video_p75_watched_actions"
+              },
+              {
+                "name": "video_p50_watched_actions"
+              },
+              {
+                "name": "video_p25_watched_actions"
+              },
+              {
+                "name": "video_play_actions"
+              }
+            ]
+          },
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "level",
+                "value": "account"
+              },
+              {
+                "name": "date_preset",
+                "value": "={{ $node[\"Configurações\"].json[\"Intervalo das Métricas\"] }}"
+              },
+              {
+                "name": "sort",
+                "value": "date_start_ascending"
+              },
+              {
+                "name": "time_increment",
+                "value": "1"
+              },
+              {
+                "name": "filtering",
+                "value": "[{\"field\":\"video_p25_watched_actions\",\"operator\":\"GREATER_THAN\",\"value\":\"0\"}]"
+              }
+            ]
+          }
+        }
+      },
+      "id": "5f75b688-15e6-4c7d-a432-898c195becc2",
+      "name": "VideoView",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "position": [
+        500,
+        2000
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "40",
+          "name": "Facebook Graph - Dashboard - Token de usuário"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field\n// called 'myNewField' to the JSON of each one\nvar novo = [];\nfor (const item of $input.all()) {\n  novo = item.json.data;\n  console.log(novo)\n}\n\nreturn novo;"
+      },
+      "id": "dea6d0ce-e694-4d16-b89f-1d73e80a494a",
+      "name": "Desmembrar video View",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        700,
+        2000
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "batchSize": "=1",
+        "options": {
+          "reset": false
+        }
+      },
+      "id": "e24a67bf-cb83-4841-8b4c-b2e2d68fdd5b",
+      "name": "Repetir video view",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        940,
+        2000
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $node[\"Configurações\"].json[\"Planilha Google Sheets ID\"] }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": 1385515912,
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/16aLuGSozTVDTp_2rk2I4BCVo5E6ASo6nNGyVTXDhRDM/edit#gid=1385515912",
+          "cachedResultName": "Video View"
+        },
+        "columnToMatchOn": "=Data",
+        "valueToMatchOn": "={{ $json[\"date_start\"] }}",
+        "fieldsUi": {
+          "values": [
+            {
+              "column": "=Reproduções de vídeo",
+              "fieldValue": "={{ $json[\"video_play_actions\"][0][\"value\"] }}"
+            },
+            {
+              "column": "=Reproduções de 100%",
+              "fieldValue": "={{ $json[\"video_p100_watched_actions\"][0][\"value\"] }}"
+            },
+            {
+              "column": "=Reproduções de 75%",
+              "fieldValue": "={{ $json[\"video_p75_watched_actions\"][0][\"value\"] }}"
+            },
+            {
+              "column": "=Reproduções de 50%",
+              "fieldValue": "={{ $json[\"video_p50_watched_actions\"][0][\"value\"] }}"
+            },
+            {
+              "column": "=Reproduções de 25%",
+              "fieldValue": "={{ $json[\"video_p25_watched_actions\"][0][\"value\"] }}"
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "USER_ENTERED"
+        }
+      },
+      "id": "dbd7ec03-bf63-4b98-aa8a-5eefd4a93b2d",
+      "name": "Planilha de VideoView",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1160,
+        2000
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleApi": {
+          "id": "1",
+          "name": "Google API - Curso n8n - Conta de Serviço"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "id": "891b8af7-7dd6-45c9-9cda-92f44c9da3c8",
+      "name": "Intervalo VideoView",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        1360,
+        2000
+      ],
+      "webhookId": "22c58cd8-bb41-4305-b082-9560c540e0b0",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "graphApiVersion": "={{ $node[\"Configurações\"].json[\"Versao do APP\"] }}",
+        "node": "=act_{{ $node[\"Configurações\"].json[\"Conta de Anúncio ID\"] }}/insights",
+        "options": {
+          "fields": {
+            "field": [
+              {
+                "name": "conversions"
+              },
+              {
+                "name": "cost_per_conversion"
+              }
+            ]
+          },
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "level",
+                "value": "account"
+              },
+              {
+                "name": "date_preset",
+                "value": "={{ $node[\"Configurações\"].json[\"Intervalo das Métricas\"] }}"
+              },
+              {
+                "name": "sort",
+                "value": "date_start_ascending"
+              },
+              {
+                "name": "time_increment",
+                "value": "1"
+              },
+              {
+                "name": "filtering",
+                "value": "[{\"field\":\"conversions\",\"operator\":\"GREATER_THAN\",\"value\":\"0\"}]"
+              }
+            ]
+          }
+        }
+      },
+      "id": "714cc5ed-bcca-40ee-8213-966936143684",
+      "name": "Conversões",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "position": [
+        520,
+        2360
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "40",
+          "name": "Facebook Graph - Dashboard - Token de usuário"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field\n// called 'myNewField' to the JSON of each one\nvar novo = [];\nfor (const item of $input.all()) {\n  novo = item.json.data;\n}\n\nreturn novo;"
+      },
+      "id": "028ddf74-6285-4081-b716-239e84070739",
+      "name": "Desmembrar Conversões",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        720,
+        2360
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "batchSize": "=1",
+        "options": {
+          "reset": false
+        }
+      },
+      "id": "58c5110a-4637-470b-ba08-893ba48a689e",
+      "name": "Repetir Conversões",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        940,
+        2360
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $node[\"Configurações\"].json[\"Planilha Google Sheets ID\"] }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": 1114548035,
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/16aLuGSozTVDTp_2rk2I4BCVo5E6ASo6nNGyVTXDhRDM/edit#gid=1114548035",
+          "cachedResultName": "Conversões"
+        },
+        "columnToMatchOn": "=ID",
+        "valueToMatchOn": "={{ $json[\"date_start\"] }} {{$json[\"conversions\"][0][\"action_type\"].replace('offsite_conversion.fb_pixel_custom.','')}}",
+        "fieldsUi": {
+          "values": [
+            {
+              "column": "=Nome da Conversão",
+              "fieldValue": "={{$json[\"conversions\"][0][\"action_type\"].replace('offsite_conversion.fb_pixel_custom.','')}}"
+            },
+            {
+              "column": "=Quantidade de conversão",
+              "fieldValue": "={{ $json[\"conversions\"][0][\"value\"] }}"
+            },
+            {
+              "column": "=Custo por conversão",
+              "fieldValue": "={{     $json[\"cost_per_conversion\"][0][\"value\"].replace('.', ',')     }}"
+            },
+            {
+              "column": "=Data",
+              "fieldValue": "={{ $json[\"date_start\"] }}"
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "USER_ENTERED"
+        }
+      },
+      "id": "54eb06a8-377a-4d90-b438-2eac2d00a266",
+      "name": "Planilha de conversão",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1140,
+        2360
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleApi": {
+          "id": "1",
+          "name": "Google API - Curso n8n - Conta de Serviço"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "id": "9e135f19-cee7-4af8-93ac-88cf71f8d5fd",
+      "name": "Intervalo Conversão",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        1360,
+        2360
+      ],
+      "webhookId": "18f6609d-3693-4976-b715-e8dc4207a163",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 4
+            }
+          ]
+        }
+      },
+      "id": "4ca3ad9c-5e40-4cb9-9479-a342d98fd438",
+      "name": "Rodar a cada X",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        20,
+        1640
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "value": "={{ $node[\"Facebook Trigger\"].json[\"changes\"][0][\"value\"][\"created_time\"] }}",
+        "dataPropertyName": "Data e Hora",
+        "custom": true,
+        "toFormat": "DD/MM/YYYY",
+        "options": {
+          "fromFormat": "X",
+          "toTimezone": "America/Sao_Paulo"
+        }
+      },
+      "id": "ce3de3e6-9fe7-4251-9798-b516c9b65723",
+      "name": "Formata data",
+      "type": "n8n-nodes-base.dateTime",
+      "position": [
+        660,
+        1280
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Métricas do gerenciador de anúncio\n",
+        "height": 267.0466919717564,
+        "width": 1070.2196319930695
+      },
+      "id": "996d8173-e207-480e-b83f-cdd9215e5eb8",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        460,
+        1560
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Video View",
+        "height": 270.6658034082868,
+        "width": 1066.6005205565384
+      },
+      "id": "a2623a39-6523-4c32-9da4-07a78de95e6b",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        460,
+        1920
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Conversões",
+        "height": 277.6654699153803,
+        "width": 1069.0132615142268
+      },
+      "id": "95957ab3-7655-4522-a7e8-579f3ca35dd3",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        460,
+        2280
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "Versao do APP",
+              "value": "=v16.0"
+            },
+            {
+              "name": "Conta de Anúncio ID",
+              "value": "111111"
+            },
+            {
+              "name": "Planilha Google Sheets ID",
+              "value": "1111"
+            },
+            {
+              "name": "Intervalo das Métricas",
+              "value": "last_7d"
+            },
+            {
+              "name": "Página ID",
+              "value": "111"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "09d7a4e8-28c4-4ed8-a4cb-f50134d29ba2",
+      "name": "Configurações",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        260,
+        1640
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Página Insights",
+        "height": 294.5546566191885,
+        "width": 1061.7750386411656
+      },
+      "id": "da6028dc-520a-42d4-9865-e1be55feaaaf",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        460,
+        2640
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "graphApiVersion": "={{ $node[\"Configurações\"].json[\"Versao do APP\"] }}",
+        "node": "={{ $node[\"Configurações\"].json[\"Página ID\"] }}/insights",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "metric",
+                "value": "page_fans_gender_age"
+              },
+              {
+                "name": "period",
+                "value": "total_over_range"
+              }
+            ]
+          }
+        }
+      },
+      "id": "dfa73d98-7c4e-4d75-a9d3-5f506efcd2ef",
+      "name": "Faixa etária e gênero",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "position": [
+        700,
+        2740
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "41",
+          "name": "Facebook Graph - Dashboard - Token da página"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $node[\"Configurações\"].json[\"Planilha Google Sheets ID\"] }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 262304402,
+          "mode": "list",
+          "cachedResultName": "Fan Page",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/16aLuGSozTVDTp_2rk2I4BCVo5E6ASo6nNGyVTXDhRDM/edit#gid=262304402"
+        },
+        "columnToMatchOn": "Seguidores",
+        "valueToMatchOn": "={{ $node[\"Fan page\"].json[\"followers_count\"] }}",
+        "fieldsUi": {
+          "values": [
+            {
+              "column": "Curtidas",
+              "fieldValue": "={{ $node[\"Fan page\"].json[\"fan_count\"] }}"
+            },
+            {
+              "column": "Check-ins",
+              "fieldValue": "={{ $node[\"Fan page\"].json[\"checkins\"] }}"
+            },
+            {
+              "column": "M-13-17",
+              "fieldValue": "={{ $node[\"Desmembrar Faixa etária e gênero\"].json[\"values\"][0][\"value\"][\"M.13-17\"] }}"
+            },
+            {
+              "column": "M-18-24",
+              "fieldValue": "={{ $node[\"Desmembrar Faixa etária e gênero\"].json[\"values\"][0][\"value\"][\"M.18-24\"] }}"
+            },
+            {
+              "column": "M-25-34",
+              "fieldValue": "={{ $node[\"Desmembrar Faixa etária e gênero\"].json[\"values\"][0][\"value\"][\"M.25-34\"] }}"
+            },
+            {
+              "column": "M-35-44",
+              "fieldValue": "={{ $node[\"Desmembrar Faixa etária e gênero\"].json[\"values\"][0][\"value\"][\"M.35-44\"] }}"
+            },
+            {
+              "column": "M-45-54",
+              "fieldValue": "={{ $node[\"Desmembrar Faixa etária e gênero\"].json[\"values\"][0][\"value\"][\"M.45-54\"] }}"
+            },
+            {
+              "column": "M-55-64",
+              "fieldValue": "={{ $node[\"Desmembrar Faixa etária e gênero\"].json[\"values\"][0][\"value\"][\"M.55-64\"] }}"
+            },
+            {
+              "column": "M-65+",
+              "fieldValue": "={{ $node[\"Desmembrar Faixa etária e gênero\"].json[\"values\"][0][\"value\"][\"M.65+\"] }}"
+            },
+            {
+              "column": "F-13-17",
+              "fieldValue": "={{ $node[\"Desmembrar Faixa etária e gênero\"].json[\"values\"][0][\"value\"][\"F.13-17\"] }}"
+            },
+            {
+              "column": "F-18-24",
+              "fieldValue": "={{ $node[\"Desmembrar Faixa etária e gênero\"].json[\"values\"][0][\"value\"][\"F.18-24\"] }}"
+            },
+            {
+              "column": "F-25-34",
+              "fieldValue": "={{ $node[\"Desmembrar Faixa etária e gênero\"].json[\"values\"][0][\"value\"][\"F.25-34\"] }}"
+            },
+            {
+              "column": "F-35-44",
+              "fieldValue": "={{ $node[\"Desmembrar Faixa etária e gênero\"].json[\"values\"][0][\"value\"][\"F.35-44\"] }}"
+            },
+            {
+              "column": "F-45-54",
+              "fieldValue": "={{ $node[\"Desmembrar Faixa etária e gênero\"].json[\"values\"][0][\"value\"][\"F.45-54\"] }}"
+            },
+            {
+              "column": "F-55-64",
+              "fieldValue": "={{ $node[\"Desmembrar Faixa etária e gênero\"].json[\"values\"][0][\"value\"][\"F.55-64\"] }}"
+            },
+            {
+              "column": "F-65+",
+              "fieldValue": "={{ $node[\"Desmembrar Faixa etária e gênero\"].json[\"values\"][0][\"value\"][\"F.65+\"] }}"
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "USER_ENTERED"
+        }
+      },
+      "id": "c8224baa-0396-4413-8326-49d4d2150bc2",
+      "name": "Planilha da Fan Page",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1100,
+        2740
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleApi": {
+          "id": "1",
+          "name": "Google API - Curso n8n - Conta de Serviço"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "graphApiVersion": "={{ $node[\"Configurações\"].json[\"Versao do APP\"] }}",
+        "node": "={{ $node[\"Configurações\"].json[\"Página ID\"] }}",
+        "options": {
+          "fields": {
+            "field": [
+              {
+                "name": "followers_count"
+              },
+              {
+                "name": "fan_count"
+              },
+              {
+                "name": "checkins"
+              }
+            ]
+          }
+        }
+      },
+      "id": "887dc8d4-d2c0-47f4-8104-6df78e02be21",
+      "name": "Fan page",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "position": [
+        520,
+        2740
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "41",
+          "name": "Facebook Graph - Dashboard - Token da página"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field\n// called 'myNewField' to the JSON of each one\nvar novo = [];\nfor (const item of $input.all()) {\n  novo = item.json.data;\n}\n\nreturn novo;"
+      },
+      "id": "09e199ae-8aed-41a9-8ea1-aa84e00a144e",
+      "name": "Desmembrar Faixa etária e gênero",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        900,
+        2740
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {},
+      "id": "b40c7107-714a-4f1e-a022-1c08b37e7bc5",
+      "name": "Executa quando ocorre um erro",
+      "type": "n8n-nodes-base.errorTrigger",
+      "position": [
+        -340,
+        2640
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "workflowId": "121"
+      },
+      "id": "6a786280-11fb-419a-a849-c4331343501f",
+      "name": "Execute o Workflow Notificação de erros",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "position": [
+        -140,
+        2640
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $node[\"Configurações\"].json[\"Planilha Google Sheets ID\"] }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2051813464,
+          "mode": "list",
+          "cachedResultName": "Anúncios",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/16aLuGSozTVDTp_2rk2I4BCVo5E6ASo6nNGyVTXDhRDM/edit#gid=2051813464"
+        },
+        "columnToMatchOn": "=ID",
+        "valueToMatchOn": "={{ $json[\"date_start\"] }} - {{ $json[\"ad_name\"] }}",
+        "fieldsUi": {
+          "values": [
+            {
+              "column": "=Data",
+              "fieldValue": "={{ $json[\"date_start\"] }}"
+            },
+            {
+              "column": "=Anúncio",
+              "fieldValue": "={{ $json[\"ad_name\"] }}"
+            },
+            {
+              "column": "=Conjunto de anúncio",
+              "fieldValue": "={{ $json[\"adset_name\"] }}"
+            },
+            {
+              "column": "=Campanha",
+              "fieldValue": "={{ $json[\"campaign_name\"] }}"
+            },
+            {
+              "column": "=Impressão",
+              "fieldValue": "={{ $json[\"impressions\"] }}"
+            },
+            {
+              "column": "=Alcance",
+              "fieldValue": "={{ $json[\"reach\"] }}"
+            },
+            {
+              "column": "=Frequência",
+              "fieldValue": "={{ ($json[\"frequency\"] / 100).toString().replace(\".\", \",\") }}"
+            },
+            {
+              "column": "=Engajamento",
+              "fieldValue": "={{ $json[\"inline_post_engagement\"] }}"
+            },
+            {
+              "column": "=CPM",
+              "fieldValue": "={{ $json[\"cpm\"].replace('.',',') }}"
+            },
+            {
+              "column": "=Cliques (Todos)",
+              "fieldValue": "={{ $json[\"clicks\"] }}"
+            },
+            {
+              "column": "=CPC (Todos)",
+              "fieldValue": "={{ $json[\"cpc\"].replace('.',',') }}"
+            },
+            {
+              "column": "=CTR (Todos)",
+              "fieldValue": "={{ ($json[\"ctr\"] / 100).toString().replace(\".\", \",\") }}"
+            },
+            {
+              "column": "=Cliques no Link",
+              "fieldValue": "={{ $json[\"inline_link_clicks\"] }}"
+            },
+            {
+              "column": "=CPC (Link)",
+              "fieldValue": "={{ ($json[\"cost_per_unique_inline_link_click\"] / 100).toString().replace(\".\", \",\") }}"
+            },
+            {
+              "column": "=CTR (Link)",
+              "fieldValue": "={{ ($json[\"inline_link_click_ctr\"] / 100).toString().replace(\".\", \",\") }}"
+            },
+            {
+              "column": "=Objetivo",
+              "fieldValue": "={{ $json[\"objective\"] }}"
+            },
+            {
+              "column": "=Investimento",
+              "fieldValue": "={{$json[\"spend\"].replace('.',',')}}"
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "USER_ENTERED"
+        }
+      },
+      "id": "27cd50d8-6715-49bb-aff3-13b699c18054",
+      "name": "Planilha de anúncio",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1180,
+        1640
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleApi": {
+          "id": "1",
+          "name": "Google API - Curso n8n - Conta de Serviço"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "d2846fb5-ecae-4f3a-8e14-e2c5b9de1b7b",
+      "name": "Faz nada",
+      "type": "n8n-nodes-base.noOp",
+      "position": [
+        920,
+        820
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": true,
+              "value2": "={{ $node[\"Repetir\"].context[\"noItemsLeft\"] }}"
+            }
+          ]
+        }
+      },
+      "id": "16bb0529-b216-4bc2-899b-6bfb4eb9eb5f",
+      "name": "Terminou anúncios?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1580,
+        1640
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": true,
+              "value2": "={{ $node[\"Repetir video view\"].context[\"noItemsLeft\"] }}"
+            }
+          ]
+        }
+      },
+      "id": "7259b43a-7116-4613-825b-b4600d627a2f",
+      "name": "Terminou vídeos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1580,
+        2000
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": true,
+              "value2": "={{ $node[\"Repetir Conversões\"].context[\"noItemsLeft\"] }}"
+            }
+          ]
+        }
+      },
+      "id": "59e3e3e9-7db9-4f88-a383-3f4d842dfa40",
+      "name": "Terminou conversões?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1580,
+        2360
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Vá muito além disso \n**Veja mais opções**. [Parametros](https://developers.facebook.com/docs/marketing-api/insights/parameters/)",
+        "height": 95.11115686575062,
+        "width": 349.91375469678974
+      },
+      "id": "2f07a8eb-de86-4cbc-95de-86c7d185c392",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -380,
+        2860
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Insight": {
+      "main": [
+        [
+          {
+            "node": "Desmembrar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Repetir": {
+      "main": [
+        [
+          {
+            "node": "Planilha de anúncio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anúncio": {
+      "main": [
+        [
+          {
+            "node": "Criativo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criativo": {
+      "main": [
+        [
+          {
+            "node": "Planilha de Formulário",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Challenge": {
+      "main": [
+        [
+          {
+            "node": "Verificar token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intervalo": {
+      "main": [
+        [
+          {
+            "node": "Terminou anúncios?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VideoView": {
+      "main": [
+        [
+          {
+            "node": "Desmembrar video View",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Desmembrar": {
+      "main": [
+        [
+          {
+            "node": "Repetir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversões": {
+      "main": [
+        [
+          {
+            "node": "Desmembrar Conversões",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formata data": {
+      "main": [
+        [
+          {
+            "node": "Dados do Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados do Lead": {
+      "main": [
+        [
+          {
+            "node": "Anúncio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar token": {
+      "main": [
+        [
+          {
+            "node": "Resposta do token",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Faz nada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Facebook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Formata data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Repetir video view": {
+      "main": [
+        [
+          {
+            "node": "Planilha de VideoView",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intervalo VideoView": {
+      "main": [
+        [
+          {
+            "node": "Terminou vídeos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Repetir Conversões": {
+      "main": [
+        [
+          {
+            "node": "Planilha de conversão",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intervalo Conversão": {
+      "main": [
+        [
+          {
+            "node": "Terminou conversões?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Desmembrar video View": {
+      "main": [
+        [
+          {
+            "node": "Repetir video view",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Planilha de VideoView": {
+      "main": [
+        [
+          {
+            "node": "Intervalo VideoView",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Desmembrar Conversões": {
+      "main": [
+        [
+          {
+            "node": "Repetir Conversões",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Planilha de conversão": {
+      "main": [
+        [
+          {
+            "node": "Intervalo Conversão",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configurações": {
+      "main": [
+        [
+          {
+            "node": "Insight",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Faixa etária e gênero": {
+      "main": [
+        [
+          {
+            "node": "Desmembrar Faixa etária e gênero",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fan page": {
+      "main": [
+        [
+          {
+            "node": "Faixa etária e gênero",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Desmembrar Faixa etária e gênero": {
+      "main": [
+        [
+          {
+            "node": "Planilha da Fan Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Executa quando ocorre um erro": {
+      "main": [
+        [
+          {
+            "node": "Execute o Workflow Notificação de erros",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Planilha de anúncio": {
+      "main": [
+        [
+          {
+            "node": "Intervalo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Terminou anúncios?": {
+      "main": [
+        [
+          {
+            "node": "Repetir",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "VideoView",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Terminou vídeos?": {
+      "main": [
+        [
+          {
+            "node": "Conversões",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Repetir video view",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Terminou conversões?": {
+      "main": [
+        [
+          {
+            "node": "Fan page",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Repetir Conversões",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rodar a cada X": {
+      "main": [
+        [
+          {
+            "node": "Configurações",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "38697bf4-a39c-44be-ad96-bd10a4ea02a2",
+  "id": "54",
+  "meta": {
+    "instanceId": "c2255d87982165e70b030ac7722778eca1e0a28125d4a05f8ab08b73fa967457"
+  },
+  "tags": [
+    {
+      "createdAt": "2023-03-25T11:41:14.710Z",
+      "updatedAt": "2023-03-25T11:41:14.710Z",
+      "id": "10",
+      "name": "Maicon Ramos"
+    }
+  ]
+}

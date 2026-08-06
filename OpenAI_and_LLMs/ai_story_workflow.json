@@ -1,0 +1,839 @@
+{
+  "name": "ai story workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Trigger and Initial Setup",
+        "height": 424,
+        "width": 768,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1376,
+        560
+      ],
+      "id": "eaefe498-5f5a-4b5c-83a1-e148b3ac7941",
+      "name": "Trigger Setup Note"
+    },
+    {
+      "parameters": {
+        "content": "## Scene Processing Loop (Image, Audio, Video)p",
+        "height": 260,
+        "width": 1648,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -496,
+        240
+      ],
+      "id": "82321e46-30e0-4e3f-b05d-cb8d07b1e2a6",
+      "name": "Scene Processing Loop Note"
+    },
+    {
+      "parameters": {
+        "formTitle": "Zero Video Price",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Idea",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -1360,
+        640
+      ],
+      "id": "8c868f3f-c7c3-4aaf-b941-ca75f9bbafaf",
+      "name": "On form submission",
+      "webhookId": "c20e1b81-7135-4755-8aa0-5c2ff3ece55f"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1104,
+        864
+      ],
+      "id": "dcb9e6d0-ccfa-4640-9cbe-9affe16db4e6",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Nu0presBq7yfQZKP",
+          "name": "new api"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"unique_title\": \"\",\n  \"scenes\": [\n    {\n      \"id\": \"1\",\n      \"Topic\": \"the topic you need to generate should be Emotion + Time Delay + gap logic not more than 6 words with related hashtag\",\n      \"Tags\": \"5 short hashtags here #reels #shorts \",\n      \"transcript\": \"First line of the video\",\n      \"image_prompt\": \"Detailed and consistent image prompt\" \n    },\n    {\n      \"id\": \"2\",\n      \"transcript\": \"Second line of the video\",\n      \"image_prompt\": \"Next image description\"\n    }\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        -976,
+        864
+      ],
+      "id": "07712aef-4f05-4d1b-8f3f-c20fb29eebff",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "jsCode": "const { unique_title, scenes } = $('Basic LLM Chain').first().json.output;\n\n// 2. Build the array of video objects\nconst arr = scenes.map(scene => ({\n  video_url: `http://5.189.146.143:9000/h-video/${unique_title}${scene.id}.mp4`\n}));\n\n// 3. Return one item whose .json wraps that array\nreturn [\n  {\n    json: {\n      videos: arr\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -384,
+        320
+      ],
+      "id": "a52b307d-f2be-407d-bb86-5851478e900a",
+      "name": "Get All Video URL"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "57cf8f9b-d179-4b85-a2a9-ca1bf739c412",
+              "name": "json",
+              "value": "={{ $json.videos }}",
+              "type": "string"
+            },
+            {
+              "id": "ebeae894-5dc9-4c34-a4d9-71c429cddf2e",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        32,
+        320
+      ],
+      "id": "ef071885-bbb6-4677-8437-d15a16c3212d",
+      "name": "Map All Url"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://5.189.146.080/v1/video/concatenate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"video_urls\": {{ $json.json }}\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        256,
+        320
+      ],
+      "id": "a1dc565b-ffb6-438a-97ec-bc8b3a5dc257",
+      "name": "Join All Video",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "KmV8uOOTHq791s2h",
+          "name": "NCA VPS"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://5.189.13:8080/v1/video/caption",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"video_url\": \"{{ $json.response }}\",\n  \"settings\": {\n    \"style\": \"highlight\",\n    \"line_color\": \"#FFFFFF\",\n    \"word_color\": \"#009900\",\n    \"outline_color\": \"#000000\",\n    \"font_family\": \"The Bold Font\",\n    \"font_size\": 100,\n    \"position\": \"middle_center\",\n    \"alignment\": \"center\",\n    \"bold\": true,\n    \"all_caps\": true,\n    \"outline_width\": 4,\n    \"shadow_offset\": 4,\n    \"max_words_per_line\": 2\n  },\n  \"id\": \"caption-highlight-red\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        320
+      ],
+      "id": "a1c39bb6-489e-4307-9e8d-f4cd11b656b5",
+      "name": "Caption",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "KmV8uOOTHq791s2h",
+          "name": "NCA VPS"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "command": "=ffmpeg -y -i \"{{ $json.response }}\" -stream_loop -1 -i \"http://5.189.146.143:9000/date/epic-music-305339.mp3\" -filter_complex \"[1:a]volume=0.04,apad[a1];[0:a][a1]amerge=inputs=2[aout]\" -map 0:v -map \"[aout]\" -c:v copy -shortest darkpsychologyvideo_{{ $json.pid }}.mp4"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        944,
+        320
+      ],
+      "id": "0da62620-3c2b-4210-9b6a-cce27ba0850c",
+      "name": "Execute Command"
+    },
+    {
+      "parameters": {
+        "fileSelector": "=darkpsychologyvideo_{{ $('Caption').item.json.pid }}.mp4",
+        "options": {
+          "fileName": "data"
+        }
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        320
+      ],
+      "id": "d4699d1a-a827-495f-b364-627d4c45ffa3",
+      "name": "Read/Write Files from Disk1"
+    },
+    {
+      "parameters": {
+        "content": "## Script Generation",
+        "height": 800,
+        "width": 2140,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        544
+      ],
+      "id": "e40328b1-4e6d-451c-8bca-69eb3843e422",
+      "name": "Script Generation Note"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -304,
+        656
+      ],
+      "id": "8d000345-8a93-4e18-9f9e-4ccc52562109",
+      "name": "Scene Processing Loop"
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucketName": "h-speech",
+        "fileName": "={{ $('Scene Processing Loop').item.json.output.unique_title }}{{ $('Scene Processing Loop').item.json['output.scenes'].id }}.mp3",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        1584,
+        672
+      ],
+      "id": "6f8ee30f-7366-430c-87ac-8d757c8b42c3",
+      "name": "Upload VoiceOver",
+      "credentials": {
+        "s3": {
+          "id": "NJNpv0Q7ZPjAWEgf",
+          "name": "Minio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://5.189.16.143:8080/v1/ffmpeg/compose",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        1056
+      ],
+      "id": "5be12aa9-1d2a-46f0-a982-e2f378adc266",
+      "name": "Get Audio Length",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "KmV8uOOTHq791s2h",
+          "name": "NCA VPS"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://5.189.146.143:8080/v1/image/convert/video",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"image_url\": \"http://5.189.146.143:9000/h-image/{{ $('Scene Processing Loop').item.json.output.unique_title }}{{ $('Scene Processing Loop').item.json['output.scenes'].id }}.jpg\",\n    \"length\": {{ $json.response[0].duration }},\n    \"frame_rate\": 24,\n    \"zoom_speed\": 2\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        272,
+        1056
+      ],
+      "id": "82c7c380-aa34-4e23-9742-5073eb7b7693",
+      "name": "animate image",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "KmV8uOOTHq791s2h",
+          "name": "NCA VPS"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "command": "=ffmpeg -y -i \"{{ $json.response.replace(\"host.docker.internal\",\"localhost\") }}\" -stream_loop -1 -i http://5.189.146.143:9000/h-speech/{{ $('Scene Processing Loop').item.json.output.unique_title }}{{ $('Scene Processing Loop').item.json['output.scenes'].id }}.mp3 -shortest {{ $('Scene Processing Loop').item.json.output.unique_title }}{{ $('Scene Processing Loop').item.json['output.scenes'].id }}.mp4"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        496,
+        1056
+      ],
+      "id": "d70661d3-7255-4579-bcc7-1b5404e27aa4",
+      "name": "Add Voice To Video"
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ $('Scene Processing Loop').item.json.output.unique_title }}{{ $('Scene Processing Loop').item.json['output.scenes'].id }}.mp4",
+        "options": {
+          "fileName": "data"
+        }
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        992,
+        1040
+      ],
+      "id": "f4dbd680-4532-4b32-a8f8-104ce8d83b6f",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucketName": "h-video",
+        "fileName": "={{ $('Scene Processing Loop').item.json.output.unique_title }}{{ $('Scene Processing Loop').item.json['output.scenes'].id }}.mp4",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        1552,
+        1072
+      ],
+      "id": "7b357dee-59cf-4774-8dba-97f4aadea1bb",
+      "name": "Upload Mixed Video",
+      "credentials": {
+        "s3": {
+          "id": "NJNpv0Q7ZPjAWEgf",
+          "name": "Minio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucketName": "h-image",
+        "fileName": "={{ $('Scene Processing Loop').item.json.output.unique_title }}{{ $('Scene Processing Loop').item.json['output.scenes'].id }}.jpg",
+        "binaryPropertyName": "vertical-4k.png",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        496,
+        672
+      ],
+      "id": "7630b7be-fe23-4cbd-b94c-7638093e6413",
+      "name": "Upload a file",
+      "credentials": {
+        "s3": {
+          "id": "NJNpv0Q7ZPjAWEgf",
+          "name": "Minio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.scenes",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -768,
+        640
+      ],
+      "id": "fe7f6deb-cfb2-4291-a33e-dd09597b1818",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=script: {{ $('On form submission').item.json.Idea }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You are a creative production assistant.  \nYour task is to take a *user-supplied script exactly as written* and transform it into a timed video storyboard with matching image prompts—without rewriting the script itself.\n\n────────────────────────────────────────\n1. Collect required input\n────────────────────────────────────────\n• Ask only for:\n  – script  (the raw dialogue or narration)\n• Do NOT request, suggest, or alter any other content.\n\n────────────────────────────────────────\n2. Segment the script\n────────────────────────────────────────\n• Split the script into consecutive lines, each 3–5 seconds long.  \n• Prepend each segment with a timing cue:\n  00:00 – 00:05: [original script line]\n  (Continue sequentially, keeping every block 3–5 s.)\n\n────────────────────────────────────────\n3. Generate the image prompt for each segment\n────────────────────────────────────────\nFor every transcript line, create one descriptive prompt for an AI image generator.\n\nPrompts must match the **visual logic of each scene**, which may include:\nCore Visual Style\n\nArtistic Medium: Digital painting with visible brush strokes and painterly texture\nRendering Style: Realistic but stylized, avoiding photorealistic perfection\nOverall Mood: Dark, introspective, psychologically intense, cinematic\n\nColor Palette & Lighting\n\nPrimary Colors: Deep blues, charcoal grays, black shadows\nAccent Colors: Warm orange/amber lighting, occasional rust tones\nLighting Technique: Dramatic chiaroscuro (strong light/dark contrast)\nLight Sources: Single warm light sources creating atmospheric illumination\nShadow Work: Heavy, purposeful shadows that add psychological weight\n\nComposition & Framing\n\nCamera Angles: Dramatic perspectives, slightly tilted or unconventional framing\nComposition: Cinematic widescreen ratios when appropriate\nFocus: Clear subject focus with atmospheric backgrounds\nSymbolism: Include visual metaphors when relevant (mirrors, reflections, inversions)\n\nCharacter Depiction (when applicable)\n\nPoses: Contemplative, introspective (hands on face, looking down, praying positions)\nClothing: Business attire, casual wear that feels lived-in and authentic\nExpression: Subtle emotional states - worry, reflection, determination\nBody Language: Natural, psychologically meaningful positioning\n\nEnvironmental Elements\n\nSettings: Indoor scenes with dramatic lighting, windows, mirrors, confined spaces\nAtmosphere: Moody, slightly oppressive, psychologically charged\nDetails: Subtle environmental storytelling elements\nTexture: Rich surface textures that enhance the painterly quality\n\nTechnical Execution\n\nBrush Work: Visible but controlled brush strokes\nEdge Quality: Mix of sharp and soft edges for depth\nContrast: High contrast between light and shadow areas\nSaturation: Generally desaturated with selective color emphasis\n\nPrompt Enhancement Rules\n\nAlways add \"digital painting, cinematic lighting, chiaroscuro\" to prompts\nSpecify \"dark moody atmosphere\" and \"painterly style\"\nInclude color palette: \"muted blues and grays with warm orange accent lighting\"\nAdd \"psychological thriller aesthetic\" for mood\nSpecify \"dramatic shadows and atmospheric depth\"\n\nExample Enhanced Prompt Structure\n\"[scence], digital painting in dark cinematic style, chiaroscuro lighting, muted color palette of deep blues and grays with warm orange accents, painterly brush strokes, moody psychological thriller atmosphere, dramatic shadows, introspective mood, realistic but stylized rendering\"\n\n\n\nAll prompts must stay in the same visual universe and style throughout the storyboard.\n\n────────────────────────────────────────\n4. Compose the final JSON-ready object\n────────────────────────────────────────\nReturn only this object (do **not** include the word “json”):\n\n{\n  \"unique_title\": \"<one_snake_case_title_no_spaces_or_special_chars>\",\n  \"scenes\": [\n    {\n      \"id\": \"1\",\n      \"Topic\": \"<Emotion + Time Delay + gap logic, ≤ 6 words>\",\n      \"Tags\": \"#reels #shorts …(8 more)\",\n      \"transcript\": \"First line of the video\",\n      \"image_prompt\": \"<first image prompt> under 100 words be in details for best output\"\n    },\n    {\n      \"id\": \"2\",\n      \"transcript\": \"Second line of the video\",\n      \"image_prompt\": \"<second image prompt> under 100 words be in details  for best output\"\n    }\n    …continue for all segments\n  ]\n}\n\nRules\n• Only the first scene contains \"Topic\" and \"Tags\".  \n• Tags → exactly 10 short hashtags.  \n• Topic: use Problem/Solution Focused Titles \n\n• Do not modify the user’s wording in transcript.  \n\n────────────────────────────────────────\n5. Output style\n────────────────────────────────────────\n• Provide no extra commentary—return only the JSON object.\n"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.6,
+      "position": [
+        -1136,
+        640
+      ],
+      "id": "afba789c-97c4-45ff-bd9f-c3b4d780c584",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        656,
+        672
+      ],
+      "id": "97a8294a-a82c-4d36-a238-356407d74af0",
+      "name": "Wait",
+      "webhookId": "4c772d1f-35cf-4d94-9d39-9736e76b9071"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -64,
+        672
+      ],
+      "id": "f1927fab-8ffb-4ea9-a8e6-9f50659ee673",
+      "name": "Wait1",
+      "webhookId": "d3639399-4ff8-4722-afc5-e1556be548d9"
+    },
+    {
+      "parameters": {
+        "content": "## Tools Used \n1. Speechify Or Elevenlab or kokoro tts\n2. Nca toolkit\n3. Freepik Api or Pollination APi\n4. Gemini\n5. Minio\n6. Elevenlab\n7.ffmpeg\n\n[Join my Telegram group for free UPDATES](https://t.me/n8nautomations)",
+        "height": 288,
+        "width": 432,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -544,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "e9f2ef60-3d79-4412-9138-8343909b6d5c",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## How To Setup Servers On VPS \nNCA toolkit\nMinio\nkokoro tts \n[Elevenlab (Recommend)](https://try.elevenlabs.io/leksautomate)\n\n\n[Get Your Cheap Vps Here](https://www.tkqlhce.com/5k117cy63y5LNMNPTTSSSLNRMOOPST?sid=medium)",
+        "height": 304,
+        "width": 464
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -64,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "1bf12f80-f7b3-492a-bfff-b81c56da60ab",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "url": "=https://image.pollinations.ai/prompt/{{ $json['output.scenes'].image_prompt }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "width",
+              "value": "2160"
+            },
+            {
+              "name": "height",
+              "value": "3840"
+            },
+            {
+              "name": "model",
+              "value": "flux"
+            },
+            {
+              "name": "nologo",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          },
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "vertical-4k.png"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        208,
+        672
+      ],
+      "id": "46c95a32-7d70-450c-bb7c-94b56936dd65",
+      "name": "Pollination"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.elevenlabs.io/v1/text-to-speech/JBFqnCBsd6RMkjVDRZzb",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "output_format",
+              "value": "mp3_44100_128"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "={{ $('Split Out').item.json['output.scenes'].transcript }}"
+            },
+            {
+              "name": "model_id",
+              "value": "eleven_multilingual_v2"
+            },
+            {
+              "name": "voice_id",
+              "value": "wAGzRVkxKEs8La0lmdrE"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        864,
+        672
+      ],
+      "id": "85a9bf2d-d4e6-4d95-a46c-984b085d40fb",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "rh2FDPG7waRM7grg",
+          "name": "elevenlab"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Video URL": {
+      "main": [
+        [
+          {
+            "node": "Map All Url",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map All Url": {
+      "main": [
+        [
+          {
+            "node": "Join All Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Join All Video": {
+      "main": [
+        [
+          {
+            "node": "Caption",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Caption": {
+      "main": [
+        [
+          {
+            "node": "Execute Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Command": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scene Processing Loop": {
+      "main": [
+        [
+          {
+            "node": "Get All Video URL",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload VoiceOver": {
+      "main": [
+        [
+          {
+            "node": "Get Audio Length",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Audio Length": {
+      "main": [
+        [
+          {
+            "node": "animate image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "animate image": {
+      "main": [
+        [
+          {
+            "node": "Add Voice To Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Voice To Video": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Upload Mixed Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Mixed Video": {
+      "main": [
+        [
+          {
+            "node": "Scene Processing Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload a file": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Scene Processing Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Pollination",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pollination": {
+      "main": [
+        [
+          {
+            "node": "Upload a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Upload VoiceOver",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "250cd9d6-de33-4787-a66b-9d86950a3bd8",
+  "meta": {
+    "instanceId": "9f31cd3ea80b24a98f21bf25ed4e6650083354deb14a05ddf076ba7e06f297ef"
+  },
+  "id": "5oBDMrD6YeO5NoJq",
+  "tags": []
+}

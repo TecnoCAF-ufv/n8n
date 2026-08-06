@@ -1,0 +1,108 @@
+{
+  "name": "Send Push Notification",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "channel"
+            },
+            {
+              "name": "notification"
+            },
+            {
+              "name": "blockId"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ec3e269d-df40-4517-b1af-a1dbeecab0d2",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "channel_id": "={{ $json.channel }}",
+        "notification": "={{ $json.notification }}"
+      },
+      "type": "n8n-nodes-pushinator.pushinator",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ],
+      "id": "30a405f9-2b3a-4e53-9a1c-9e5f02db9bda",
+      "name": "Pushinator",
+      "credentials": {
+        "pushinatorApi": {
+          "id": "OV5Dwp9OuD2n9Wia",
+          "name": "Pushinator account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "={{ $('When Executed by Another Workflow').item.json.blockId }}",
+        "value": "true",
+        "expire": true,
+        "ttl": 3600
+      },
+      "id": "85b7995c-2679-40fa-8a32-d252430e3f82",
+      "name": "Set Block",
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "redis": {
+          "id": "qAcAt23T8OZscW36",
+          "name": "Redis account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Pushinator": {
+      "main": [
+        [
+          {
+            "node": "Set Block",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Pushinator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "6d7dbaef-5a93-4f5e-9477-7c645e2cbb4d",
+  "meta": {
+    "instanceId": "b2b5b6d0be1f5de4d03e2cb5edd7d4eb64cacd6f240be3360c36f8bf0a18f0a6"
+  },
+  "id": "QC5f5zrvi7iydCGg",
+  "tags": []
+}

@@ -4,6 +4,23 @@ Repositório único com a coleção de workflows de automação [n8n](https://n8
 
 Os workflows estão organizados em pastas por categoria (automação, integração de dados, comunicação, IA, etc.). Cada workflow é um arquivo no formato de exportação do n8n (`workflow.json` ou arquivos `.json`/`.txt` compatíveis).
 
+## Coleção
+
+A coleção reúne e deduplica 4 fontes de templates:
+
+| Fonte | Origem |
+|---|---|
+| `becreative` | 4000+ N8N Workflow Automation Templates By Socoria — Becreative Hubflow |
+| `becreative-8000` | 8000+ N8N Workflow Templates Collection (ExclusiveTechAccess) |
+| `community` | OtherFlows (flows-spotted / flows-n8n) |
+
+- **1.212 templates únicos** (deduplicados por hash SHA-256 de conteúdo)
+- **~880 duplicatas exatas removidas** durante a consolidação
+- **26 arquivos extras** (PDFs, SQL, planilhas) em `extras/`
+- Análise completa em `analysis.json` e `quasi_duplicates.md`
+
+> Nota: os pacotes vendidos como "4000+" / "8000+" são cópias reembaladas do mesmo conteúdo — o número real de workflows distintos é ~1.200.
+
 ## Estrutura
 
 ```
@@ -16,12 +33,20 @@ Os workflows estão organizados em pastas por categoria (automação, integraç�
 ├── api-webhooks/                    # APIs e webhooks
 ├── OpenAI_and_LLMs/                 # Workflows com IA/LLM
 ├── analytics/                       # Análise de dados
+├── Outros/                          # Workflows sem categoria específica
+├── support/                         # Atendimento e suporte ao cliente
+├── Media_and_Content_Creation/      # Criação de vídeo/mídia/conteúdo
+├── Agent_Orchestration/             # Orquestração de múltiplos agentes
+├── extras/                          # Documentação e arquivos auxiliares
 ├── ... (demais categorias)          #
-├── README.md
+├── analysis.json
+├── quasi_duplicates.md
+└── README.md
 ```
 
 ## Categorias disponíveis
 
+- Agent_Orchestration
 - AI_Research_RAG_and_Data_Analysis
 - Airtable
 - analytics
@@ -38,12 +63,15 @@ Os workflows estão organizados em pastas por categoria (automação, integraç�
 - Google_Drive_and_Google_Sheets
 - HR_and_Recruitment
 - Instagram_Twitter_Social_Media
+- Media_and_Content_Creation
 - Notion
 - OpenAI_and_LLMs
 - Other
 - Other_Integrations_and_Use_Cases
+- Outros
 - PDF_and_Document_Processing
 - Slack
+- support
 - Telegram
 - WhatsApp
 - WordPress

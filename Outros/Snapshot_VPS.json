@@ -1,0 +1,341 @@
+{
+  "name": "Snapshot VPS",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "QC5f5zrvi7iydCGg",
+          "mode": "list",
+          "cachedResultName": "Send Push Notification"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "channel": "9f3bba8f-d813-4c34-8f20-a12647b071ab",
+            "notification": "=Snapshot Criado para VPS {{ $('Get VPS Info').item.json.ipv4[0].address }}",
+            "blockId": "VPS"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "channel",
+              "displayName": "channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "notification",
+              "displayName": "notification",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "blockId",
+              "displayName": "blockId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1280,
+        840
+      ],
+      "id": "1f74dd68-d995-482d-9bb5-5a5515f91844",
+      "name": "Execute Workflow"
+    },
+    {
+      "parameters": {
+        "content": "```\n███▄▄▄▄    ▄█  ███▄▄▄▄        ▄█    ▄████████ \n███▀▀▀██▄ ███  ███▀▀▀██▄     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███ ▀███████████ \n███   ███ ███  ███   ███     ███   ███    ███ \n███   ███ ███  ███   ███     ███   ███    ███ \n ▀█   █▀  █▀    ▀█   █▀  █▄ ▄███   ███    █▀  \n                         ▀▀▀▀▀▀               \n```",
+        "height": 200,
+        "width": 540,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        120,
+        480
+      ],
+      "id": "57801b4c-5cb2-4b32-85f5-ded235294721",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "## Agendamento\n- Está configurado para rodar todo dia 23h, uma hora antes do agengamento de limpeza, para que não haja conflitos",
+        "height": 340,
+        "width": 260
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        700
+      ],
+      "id": "80b20381-e3f4-4254-bf13-12000e7d34d4",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Puxa dados da VPS e formata para envio",
+        "height": 340,
+        "width": 200,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        280,
+        700
+      ],
+      "id": "aae2f232-39ca-4a70-a9a3-53de94b5bbd4",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Busca VPS\nRetorna dados de todas as VPS da conta",
+        "height": 340,
+        "width": 260,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        500,
+        700
+      ],
+      "id": "a2c0bd98-7f0a-4a64-b747-b1501e9b8038",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Cria Snapshot e Envia Notificação\n\n### - Cria um snapshot da VPS.\n\nUm snapshot de VPS é uma cópia pontual do estado de um servidor virtual privado (VPS) em um determinado momento, como uma \"fotografia\" do sistema\n\n### - Aqui está configurado para usar o sub-fluxo do Pushinator, mas você pode adaptar como preferir",
+        "height": 460,
+        "width": 660,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        800,
+        580
+      ],
+      "id": "863ede14-a997-4507-9be5-aa9ea14985fb",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://developers.hostinger.com/api/vps/v1/virtual-machines/{{ $('Get VPS Info').item.json.id }}/snapshot",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Variáveis').item.json.token_hostinger }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        840
+      ],
+      "id": "c0e1e132-5ea9-427d-a604-ac4c252abc0d",
+      "name": "Snapshot"
+    },
+    {
+      "parameters": {
+        "url": "https://developers.hostinger.com/api/vps/v1/virtual-machines",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.token_hostinger }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        580,
+        860
+      ],
+      "id": "4a1fd441-0418-450c-9a94-b7da58ae774a",
+      "name": "Get VPS Info"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 23
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        860
+      ],
+      "id": "84c630a5-a494-481e-8b24-46fb9c115c74",
+      "name": "Schedule Trigger1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3fe0e7b0-de40-41f1-a767-17fe42034084",
+              "name": "token_hostinger",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        340,
+        860
+      ],
+      "id": "58cc3c6a-6309-4386-901d-8fdafc51e582",
+      "name": "Variáveis"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        860,
+        840
+      ],
+      "id": "66c678e8-31df-4c0e-b524-75bc99ac3857",
+      "name": "Loop Over Items"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Snapshot": {
+      "main": [
+        [
+          {
+            "node": "Execute Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get VPS Info": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Variáveis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Variáveis": {
+      "main": [
+        [
+          {
+            "node": "Get VPS Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Workflow": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "eb4f8dfa-cc1f-447a-b131-f9f2860fd1b3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b2b5b6d0be1f5de4d03e2cb5edd7d4eb64cacd6f240be3360c36f8bf0a18f0a6"
+  },
+  "id": "vi7pLFs1q5SespnH",
+  "tags": [
+    {
+      "createdAt": "2025-02-11T19:25:55.664Z",
+      "updatedAt": "2025-02-11T19:25:55.664Z",
+      "id": "0RlQcwCVuh4R4sIM",
+      "name": "🥷🏼 Ninja Automações"
+    }
+  ]
+}

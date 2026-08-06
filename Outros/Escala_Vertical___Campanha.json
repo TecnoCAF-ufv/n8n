@@ -1,0 +1,428 @@
+{
+  "name": "Escala Vertical | Campanha",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "2d3ed144-82cf-416c-a077-c859fcb73262",
+      "name": "Inicio",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        -800,
+        400
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cf5aee8d-062b-4c46-a97c-376ae751f946",
+              "name": "data_inicial",
+              "value": "={{$today.minus({days: 1}).toFormat('yyyy-MM-dd')}}",
+              "type": "string"
+            },
+            {
+              "id": "63ea1ad5-00b5-4733-b59e-644a91a68732",
+              "name": "data_final",
+              "value": "={{$today.minus({days: 0}).toFormat('yyyy-MM-dd')}}",
+              "type": "string"
+            },
+            {
+              "id": "690fbc7a-9f15-4f70-8eef-10aa12625d55",
+              "name": "id_conta_anuncio",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "315f2521-e074-43f0-8c33-6db61c9f57dd",
+              "name": "action_type",
+              "value": "purchase",
+              "type": "string"
+            },
+            {
+              "id": "3814cc16-3e60-41ef-b44a-38b23b0c333b",
+              "name": "multiplier",
+              "value": 1.1,
+              "type": "number"
+            },
+            {
+              "id": "66cfeb9b-135f-4b5f-bfd3-efeb8e502d68",
+              "name": "min_roas",
+              "value": "2",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "51ae8491-642c-4306-8ceb-32c8be4dc494",
+      "name": "Dados Iniciais",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -580,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Dados\n- Data Inicio\n- Data Final\n- Id Conta de Anúncios\n- Evento de Conversão\n- Multiplicador de orçamento\n- Limite de ROAS",
+        "height": 415,
+        "width": 260,
+        "color": 3
+      },
+      "id": "05053693-91dc-41d9-834e-e163b5f26e13",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -660,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e9eb28c8-0991-4b9c-8619-7129c2ff1811",
+              "leftValue": "={{ $json.purchase_roas }}",
+              "rightValue": "={{ $('Dados Iniciais').item.json.min_roas }}",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "77d0cb5b-400e-4c39-aff0-abc036ef29c9",
+      "name": "Filtrar se teve Conversão",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        60,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Filtra campanhas\n- ROAS > limite",
+        "height": 423,
+        "width": 228,
+        "color": 5
+      },
+      "id": "447374a1-9d57-40fa-be4d-6c61fc001996",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "```\n███▄▄▄▄    ▄█  ███▄▄▄▄        ▄█    ▄████████ \n███▀▀▀██▄ ███  ███▀▀▀██▄     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███ ▀███████████ \n███   ███ ███  ███   ███     ███   ███    ███ \n███   ███ ███  ███   ███     ███   ███    ███ \n ▀█   █▀  █▀    ▀█   █▀  █▄ ▄███   ███    █▀  \n                         ▀▀▀▀▀▀               \n```",
+        "height": 200,
+        "width": 540,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -340,
+        -20
+      ],
+      "id": "92b92eb9-736c-4fdf-8b44-68bd8ff0b6ee",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "jsCode": "\"use strict\";\nfunction aggregateCampaignsByCampaignId(campaigns, action_type) {\n    const campaignMap = {};\n\n    campaigns.forEach((campaign) => {\n        if (parseFloat(campaign.spend) > 0) {\n            const campaignId = campaign.campaign_id;\n            if (!campaignMap[campaignId]) {\n                campaignMap[campaignId] = {\n                    campaign_name: campaign.campaign_name,\n                    spend: 0,\n                    impressions: 0,\n                    clicks: 0,\n                    reach: 0,\n                    frequency: [],\n                    cpc: [],\n                    cpm: [],\n                    ctr: [],\n                    actions: {},\n                    purchase_roas_total: 0,\n                    purchase_roas_count: 0,\n                    count: 0\n                };\n            }\n\n            const map = campaignMap[campaignId];\n            map.spend += parseFloat(campaign.spend);\n            map.impressions += parseInt(campaign.impressions, 10);\n            map.clicks += parseInt(campaign.clicks, 10);\n            map.reach += parseInt(campaign.reach, 10);\n            map.cpc.push(parseInt(campaign.clicks, 10) === 0 ? 0 : parseFloat(campaign.cpc));\n            map.frequency.push(parseFloat(campaign.frequency));\n            map.cpm.push(parseFloat(campaign.cpm));\n            map.ctr.push(parseFloat(campaign.ctr));\n\n            // Aggregate actions\n            if (campaign.actions) {\n                for (const act of campaign.actions) {\n                    const { action_type: type, value } = act;\n                    map.actions[type] = (map.actions[type] || 0) + Number(value);\n                }\n            }\n\n            // Aggregate purchase_roas if present\n            if (Array.isArray(campaign.purchase_roas)) {\n                const roas = campaign.purchase_roas.find(r => r.action_type === \"omni_purchase\");\n                if (roas) {\n                    map.purchase_roas_total += parseFloat(roas.value);\n                    map.purchase_roas_count += 1;\n                }\n            }\n\n            map.count++;\n        }\n    });\n\n    return Object.keys(campaignMap).map((campaignId) => {\n        const data = campaignMap[campaignId];\n        const linkClicks = data.actions[\"link_click\"] || 0;\n        const targetActionValue = data.actions[action_type] || 0;\n        const avgPurchaseROAS = data.purchase_roas_count > 0\n            ? data.purchase_roas_total / data.purchase_roas_count\n            : 0;\n\n        return {\n            campaign_id: campaignId,\n            campaign_name: data.campaign_name,\n            spend: data.spend,\n            impressions: data.impressions,\n            clicks: linkClicks,\n            reach: data.reach,\n            cpc: linkClicks === 0 ? 0 : data.spend / linkClicks,\n            cpm: (data.impressions === 0 ? 0 : data.spend / data.impressions) * 1000,\n            ctr: (data.impressions === 0 ? 0 : linkClicks / data.impressions) * 100,\n            frequency: data.reach === 0 ? 0 : data.impressions / data.reach,\n            cpv: action_type === $node[\"Dados Iniciais\"].json[\"action_type\"]\n                ? (targetActionValue === 0 ? 0 : data.spend / targetActionValue)\n                : undefined,\n            purchase_roas: avgPurchaseROAS,\n            action: {\n                action_type: action_type,\n                value: targetActionValue\n            }\n        };\n    });\n}\n\nreturn aggregateCampaignsByCampaignId($input.all()[0].json.data, $node[\"Dados Iniciais\"].json[\"action_type\"]);\n"
+      },
+      "id": "684e4260-ce03-4360-ba7e-1d7c7a0512de",
+      "name": "Agrupa Dados por Campanha",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Busca Dados da Meta\n- Busca Dados na API\n- Formata dados agrupados por Conjunto de Anúncios",
+        "height": 423,
+        "width": 368,
+        "color": 5
+      },
+      "id": "a16f1476-b825-4939-a281-13a39692b576",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -380,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "graphApiVersion": "v20.0",
+        "node": "=act_{{ $json.id_conta_anuncio }}",
+        "edge": "insights",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "time_increment",
+                "value": "1"
+              },
+              {
+                "name": "level",
+                "value": "campaign"
+              },
+              {
+                "name": "time_range",
+                "value": "={\n  \"since\":\"{{ $json.data_inicial }}\",\n  \"until\":\"{{ $json.data_final }}\"\n}"
+              },
+              {
+                "name": "fields",
+                "value": "=campaign_id,\ncampaign_name,\nadset_id,\nadset_name,\nad_id,\nad_name,\nspend,\nimpressions,\nclicks,\ncpc,\ncpm,\ncpp,\nctr,\npurchase_roas,\nobjective,\nreach,\nfrequency,\nactions"
+              },
+              {
+                "name": "limit",
+                "value": "3000"
+              }
+            ]
+          }
+        }
+      },
+      "id": "ba75bad2-7e55-48cf-a4ac-bfe4386d6e46",
+      "name": "Campanhas por periodo",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "position": [
+        -340,
+        440
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "2yaTMAozVkadJRYb",
+          "name": "Facebook Graph account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Aumenta Orçamento de Campanhas\nNesse exemplo, campanhas de ROAS > 2 recebem um aumento de 10% do orçamento",
+        "height": 421,
+        "width": 744,
+        "color": 4
+      },
+      "id": "997bca88-6447-425a-b025-0ede404f1dca",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        340,
+        360
+      ],
+      "id": "7fe96f25-4837-41f9-90a3-ed654f1517ff",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v20.0",
+        "node": "={{ $('Loop Over Items').item.json.campaign_id }}",
+        "edge": "=",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "daily_budget",
+                "value": "={{(() => {\n  const budget = $json.daily_budget;\n  const multiplier = $('Dados Iniciais').item.json.multiplier;\n  return budget * multiplier;\n})()}}\n"
+              }
+            ]
+          }
+        }
+      },
+      "id": "a080204b-ba73-4705-b178-01d86ebda5e3",
+      "name": "Aumenta Orçamento",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "position": [
+        800,
+        400
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "2yaTMAozVkadJRYb",
+          "name": "Facebook Graph account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "graphApiVersion": "v20.0",
+        "node": "={{ $json.campaign_id }}",
+        "edge": "=",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "fields",
+                "value": "daily_budget"
+              }
+            ]
+          }
+        }
+      },
+      "id": "39773fdd-c061-4412-aef7-08f6af9ea2e5",
+      "name": "Busca Orçamento",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "position": [
+        600,
+        400
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "2yaTMAozVkadJRYb",
+          "name": "Facebook Graph account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Inicio": {
+      "main": [
+        [
+          {
+            "node": "Dados Iniciais",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados Iniciais": {
+      "main": [
+        [
+          {
+            "node": "Campanhas por periodo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar se teve Conversão": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agrupa Dados por Campanha": {
+      "main": [
+        [
+          {
+            "node": "Filtrar se teve Conversão",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Campanhas por periodo": {
+      "main": [
+        [
+          {
+            "node": "Agrupa Dados por Campanha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Busca Orçamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aumenta Orçamento": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca Orçamento": {
+      "main": [
+        [
+          {
+            "node": "Aumenta Orçamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c6214d64-1785-4c2f-9d45-37b8cf16e9ff",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b2b5b6d0be1f5de4d03e2cb5edd7d4eb64cacd6f240be3360c36f8bf0a18f0a6"
+  },
+  "id": "1CcgtfXniXXRInaf",
+  "tags": [
+    {
+      "createdAt": "2025-02-11T19:25:55.664Z",
+      "updatedAt": "2025-02-11T19:25:55.664Z",
+      "id": "0RlQcwCVuh4R4sIM",
+      "name": "🥷🏼 Ninja Automações"
+    }
+  ]
+}

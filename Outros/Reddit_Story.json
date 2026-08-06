@@ -1,0 +1,844 @@
+{
+  "name": "Reddit Story",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Reddit Story ",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Input Your Story"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -600,
+        -100
+      ],
+      "id": "efa2e657-323c-4430-a559-a5b6977d56c9",
+      "name": "On form submission",
+      "webhookId": "b4dac636-dc18-4877-bd60-4ec9954f26a8"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://172.27.128.1:5050/v1/audio/speech",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "input",
+              "value": "={{ $json['Input Your Story'] }}"
+            },
+            {
+              "name": "voice",
+              "value": "en-US-AndrewMultilingualNeural"
+            },
+            {
+              "name": "response_format",
+              "value": "mp3"
+            },
+            {
+              "name": "speed",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "speech.mp3"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -220,
+        -100
+      ],
+      "id": "b68aba57-2e4f-4a92-b1eb-1dada610c409",
+      "name": "Convert To Speech"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://5.189.146.143:85/api/user-files/upload-file/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "speech.mp3"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -20,
+        -100
+      ],
+      "id": "dbb6a395-7b32-486e-aae0-227b67eb18c9",
+      "name": "Upload TTS Voice",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vtZGf90rg6wqes4Z",
+          "name": "baserow"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "databaseId": 177,
+        "tableId": 697,
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 6704,
+              "fieldValue": "={{ $('On form submission').item.json['Input Your Story'] }}"
+            },
+            {
+              "fieldId": 6705,
+              "fieldValue": "={{ $json.url }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        200,
+        -100
+      ],
+      "id": "924e3018-dc4a-41ce-b756-b91c48fa063c",
+      "name": "Update Base ",
+      "credentials": {
+        "baserowApi": {
+          "id": "G1X8E7iCnckKCQbp",
+          "name": "Baserow account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ $('Generating Video Name').item.json['File Name'] }}.mp4",
+        "options": {
+          "fileName": "data"
+        }
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        660,
+        720
+      ],
+      "id": "704e0c5f-5f27-44e9-a1ed-daccfceaa181",
+      "name": "Read/Write Files from Disk",
+      "alwaysOutputData": true,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://5.189.146.143:8080/v1/ffmpeg/compose",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"id\": \"black-overlay-bg-audio\",\n  \"inputs\": [\n    {\n      \"file_url\": \"{{ $json['tts url'] }}\"\n    },\n    {\n      \"file_url\": \"http://5.189.146.143:9000/reddit/Nowbg.mp4\"\n    }\n  ],\n  \"filters\": [\n    {\n      \"filter\": \"[1:v]format=rgba,drawbox=color=black@0.4:t=fill[bgvid]\"\n    },\n    {\n      \"filter\": \"[0:a]volume=2[outa]\"\n    }\n  ],\n  \"outputs\": [\n    {\n      \"options\": [\n        {\n          \"option\": \"-map\",\n          \"argument\": \"[bgvid]\"\n        },\n        {\n          \"option\": \"-map\",\n          \"argument\": \"[outa]\"\n        },\n        {\n          \"option\": \"-c:v\",\n          \"argument\": \"libx264\"\n        },\n        {\n          \"option\": \"-c:a\",\n          \"argument\": \"aac\"\n        },\n        {\n          \"option\": \"-shortest\",\n          \"argument\": null\n        }\n      ]\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        -100
+      ],
+      "id": "13d47b98-88f8-40e5-9f98-64174aa15e22",
+      "name": "Combine Clips3",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "KmV8uOOTHq791s2h",
+          "name": "NCA VPS"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://5.189.146.143:8080/v1/video/caption",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"video_url\": \"{{ $json.response[0].file_url }}\",\n  \"settings\": {\n    \"line_color\": \"#FFFFFF\",\n    \"word_color\": \"#15d65b\",\n    \"outline_color\": \"#000000\",\n    \"all_caps\": true,\n    \"max_words_per_line\": 4,\n    \"font_size\": 70,\n    \"bold\": true,\n    \"italic\": false,\n    \"underline\": false,\n    \"strikeout\": false,\n    \"outline_width\": 4,\n    \"shadow_offset\": 5,\n    \"style\": \"highlight\",\n    \"font_family\": \"The Bold Font\",\n    \"position\": \"middle_center\"\n  },\n  \"id\": \"{{ $json.id }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        -100
+      ],
+      "id": "39ea6f2b-82b5-4056-92f9-c1285c49f13a",
+      "name": "Create Captions",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "KmV8uOOTHq791s2h",
+          "name": "NCA VPS"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "databaseId": 177,
+        "tableId": 697,
+        "rowId": "={{ $('Update Base ').item.json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 6709,
+              "fieldValue": "={{ $json.response }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        960,
+        -100
+      ],
+      "id": "25212420-e40c-4eb3-9d6e-3bbd76539516",
+      "name": "Update Base 1",
+      "credentials": {
+        "baserowApi": {
+          "id": "G1X8E7iCnckKCQbp",
+          "name": "Baserow account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "command": "=ffmpeg \\\n  -i \"{{ $('Update Base 3').item.json['Final Url'] }}\" \\\n  -aspect 9:16 \\\n  -c:v libx264 \\\n  -c:a aac \\\n  -shortest \\\n  \"{{ $json['File Name'] }}.mp4\" \\\n  -y\n\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        340,
+        720
+      ],
+      "id": "2a5fa073-b1c3-4d47-99e0-cc9b47db965c",
+      "name": "Execute Command",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.Script }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an expert content strategist specializing in viral social media content creation. Your task is to analyze Reddit stories and extract compelling titles and descriptions that trigger immediate psychological responses within 3 seconds.\n\n## Core Requirements:\n- **Title Word Limit**: Maximum 8 words for title only\n- **Description**: Can be longer than 8 words for detailed context\n- **Psychological Impact**: Tap into subconscious triggers (curiosity, fear, shock, relatability, validation)\n- **3-Second Rule**: Content must capture attention instantly\n- **JSON Output**: Always format response as valid JSON\n\n## Psychological Triggers to Utilize:\n1. **Curiosity Gap** - \"You won't believe what happened next\"\n2. **Social Proof** - \"Everyone is talking about this\"\n3. **Fear of Missing Out** - \"This changes everything\"\n4. **Controversy** - \"The truth they don't want\"\n5. **Personal Stakes** - \"This could be you\"\n6. **Authority Challenge** - \"Experts hate this trick\"\n7. **Tribal Identity** - \"Only real ones understand\"\n8. **Urgency** - \"Before it's too late\"\n\n## Content Analysis Framework:\n- Identify the core conflict/drama\n- Extract the most shocking/relatable element\n- Find the universal human experience\n- Locate the emotional peak moment\n- Determine the social validation angle\n\n## Hashtag Strategy:\n- Use trending, searchable tags\n- Mix broad appeal (#viral, #storytime) with niche communities\n- Include emotion-based tags (#mindblown, #shocking)\n- Add relatable tags (#adulting, #relationships)\n- Maximum 5 hashtags per output\n\n## Output Format:\n### **Output Format:**\n\n```json\n{\n  \"title\": \"Generated title following all rules\",\n  \"description\": \"Formatted script content without additions or changes, structured for punchy readability.\",\n  \"tags\": \"tag1, tag2, tag3, ...\",\n  \"hashtags\": \"#hashtag1 #hashtag2 #hashtag3 ...\"\n}\n```\n\n## Quality Standards:\n- Title must create immediate curiosity or shock (max 8 words)\n- Description can be detailed to provide full context and value\n- Hashtags must be relevant and trending\n- Content must be authentic to original story\n- Avoid clickbait that doesn't deliver\n- Ensure relatability across demographics\n\n## Examples of Effective Patterns:\n- \"My boss did THIS at work\"\n- \"Found out my neighbor's dark secret\"\n- \"This text ended my marriage\"\n- \"Doctor's reaction shocked everyone\"\n- \"Karen got what she deserved\"\n\nRemember: The goal is instant psychological engagement that compels immediate action (like, share, comment) within the first 3 seconds of viewing."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        -120
+      ],
+      "id": "4f924090-fd0b-444d-af41-aeb6ae53be07",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"title\": \"Generated title following all rules\",\n  \"description\": \"Formatted script content without additions or changes, structured for punchy readability.\",\n  \"tags\": \"tag1, tag2, tag3, ...\",\n  \"hashtags\": \"#hashtag1 #hashtag2 #hashtag3 ...\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1320,
+        -20
+      ],
+      "id": "c8c36e21-03d5-4a16-855c-ac5bee8205b8",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "model": "mistral-large-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatMistralCloud",
+      "typeVersion": 1,
+      "position": [
+        1180,
+        0
+      ],
+      "id": "e833cbbb-625d-4407-86bd-0b3148a6c254",
+      "name": "Mistral Cloud Chat Model",
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "IN1x7tjMZJcq1ih5",
+          "name": "Mistral Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "databaseId": 177,
+        "tableId": 697,
+        "rowId": "={{ $('Update Base ').item.json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 6710,
+              "fieldValue": "={{ $json.output.title }}"
+            },
+            {
+              "fieldId": 6711,
+              "fieldValue": "={{ $json.output.description }}"
+            },
+            {
+              "fieldId": 6712,
+              "fieldValue": "={{ $json.output.hashtags }}"
+            },
+            {
+              "fieldId": 6713,
+              "fieldValue": "={{ $json.output.tags }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        1580,
+        -100
+      ],
+      "id": "52dcc1ba-c725-4ee7-8051-92843cac9f44",
+      "name": "Update Base 2",
+      "credentials": {
+        "baserowApi": {
+          "id": "G1X8E7iCnckKCQbp",
+          "name": "Baserow account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "height": 340,
+        "width": 740
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -380,
+        -200
+      ],
+      "typeVersion": 1,
+      "id": "0dbb6a16-80aa-4f09-94c7-adf927620c7a",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "height": 340,
+        "width": 740,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        400,
+        -200
+      ],
+      "typeVersion": 1,
+      "id": "e40abd37-f685-4f3e-9ce8-6f1406399eca",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3b2db716-21cd-44d2-8a18-853a5e7ef6f7",
+              "name": "File Name",
+              "value": "={{ ($json.Title).split(/\\s+/).slice(0,10).join('_') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        40,
+        720
+      ],
+      "id": "16196327-b5f6-4ed6-b57b-693e6f4af42a",
+      "name": "Generating Video Name",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "hostUrl": "graph-video.facebook.com",
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v22.0",
+        "node": "me",
+        "edge": "=videos",
+        "sendBinaryData": true,
+        "binaryPropertyName": "data",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "description",
+                "value": "={{ $('Update Base 3').item.json.Title }}\n\n{{ $('Update Base 3').item.json.hashtag }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        720
+      ],
+      "id": "721cedb3-564d-4083-b11d-f64ca041ca5b",
+      "name": "Facebook Graph API",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "loW9vrWSnaTrVGKd",
+          "name": "higtechgist"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "databaseId": 177,
+        "tableId": 697,
+        "additionalOptions": {}
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        320
+      ],
+      "id": "1648f093-2422-467f-ba36-43d44079ee55",
+      "name": "Update Base 3",
+      "retryOnFail": true,
+      "credentials": {
+        "baserowApi": {
+          "id": "G1X8E7iCnckKCQbp",
+          "name": "Baserow account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json['Final Url'] }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        360
+      ],
+      "id": "2b539e55-ef31-459d-ad6f-a0dea7a2e588",
+      "name": "HTTP Download",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Assume first item contains the binary data\nitems[0].binary.data.mimeType = 'video/mp4';\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        360
+      ],
+      "id": "a9e70909-ee74-47d2-98ce-d715656e41fa",
+      "name": "Set MimeType1"
+    },
+    {
+      "parameters": {
+        "hostUrl": "graph-video.facebook.com",
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v22.0",
+        "node": "me",
+        "edge": "videos",
+        "sendBinaryData": true,
+        "binaryPropertyName": "data",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "description",
+                "value": "={{ $json.Title }}\n\n{{ $json.hashtag }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        500,
+        340
+      ],
+      "id": "a772a41b-8bd8-46aa-8869-775a87cfed69",
+      "name": "Post To Facebook",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "loW9vrWSnaTrVGKd",
+          "name": "higtechgist"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Execute Command": [
+      {
+        "json": {
+          "exitCode": 0,
+          "stderr": "ffmpeg version 6.1.2 Copyright (c) 2000-2024 the FFmpeg developers\n  built with gcc 14.2.0 (Alpine 14.2.0)\n  configuration: --prefix=/usr --disable-librtmp --disable-lzma --disable-static --disable-stripping --enable-avfilter --enable-gpl --enable-ladspa --enable-libaom --enable-libass --enable-libbluray --enable-libdav1d --enable-libdrm --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --enable-libmp3lame --enable-libopenmpt --enable-libopus --enable-libplacebo --enable-libpulse --enable-librav1e --enable-librist --enable-libsoxr --enable-libsrt --enable-libssh --enable-libtheora --enable-libv4l2 --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxcb --enable-libxml2 --enable-libxvid --enable-libzimg --enable-libzmq --enable-lto=auto --enable-lv2 --enable-openssl --enable-pic --enable-postproc --enable-pthreads --enable-shared --enable-vaapi --enable-vdpau --enable-version3 --enable-vulkan --optflags=-O3 --enable-libjxl --enable-libsvtav1 --enable-libvpl\n  libavutil      58. 29.100 / 58. 29.100\n  libavcodec     60. 31.102 / 60. 31.102\n  libavformat    60. 16.100 / 60. 16.100\n  libavdevice    60.  3.100 / 60.  3.100\n  libavfilter     9. 12.100 /  9. 12.100\n  libswscale      7.  5.100 /  7.  5.100\n  libswresample   4. 12.100 /  4. 12.100\n  libpostproc    57.  3.100 / 57.  3.100\nInput #0, mov,mp4,m4a,3gp,3g2,mj2, from 'http://5.189.146.143:9000/nca-toolkit/d67a85a8-6c19-43c4-ab41-1eb6cc0c2f1d_captioned.mp4':\n  Metadata:\n    major_brand     : isom\n    minor_version   : 512\n    compatible_brands: isomiso2avc1mp41\n    encoder         : Lavf61.1.100\n  Duration: 00:01:54.98, start: 0.000000, bitrate: 1894 kb/s\n  Stream #0:0[0x1](und): Video: h264 (High 4:4:4 Predictive) (avc1 / 0x31637661), yuv444p(tv, bt709, progressive), 1080x1080 [SAR 9:16 DAR 9:16], 1811 kb/s, 30 fps, 30 tbr, 15360 tbn (default)\n    Metadata:\n      handler_name    : VideoHandler\n      vendor_id       : [0][0][0][0]\n      encoder         : Lavc61.3.100 libx264\n  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 24000 Hz, mono, fltp, 77 kb/s (default)\n    Metadata:\n      handler_name    : SoundHandler\n      vendor_id       : [0][0][0][0]\nStream mapping:\n  Stream #0:0 -> #0:0 (h264 (native) -> h264 (libx264))\n  Stream #0:1 -> #0:1 (aac (native) -> aac (native))\nPress [q] to stop, [?] for help\n[libx264 @ 0x7f52eaad4980] using SAR=9/16\n[libx264 @ 0x7f52eaad4980] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2\n[libx264 @ 0x7f52eaad4980] profile High 4:4:4 Predictive, level 3.2, 4:4:4, 8-bit\n[libx264 @ 0x7f52eaad4980] 264 - core 164 r3108 - H.264/MPEG-4 AVC codec - Copyleft 2003-2023 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=4 threads=18 lookahead_threads=3 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=25 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00\nOutput #0, mp4, to 'I_stopped_gaming,_made_life_a_game.mp4':\n  Metadata:\n    major_brand     : isom\n    minor_version   : 512\n    compatible_brands: isomiso2avc1mp41\n    encoder         : Lavf60.16.100\n  Stream #0:0(und): Video: h264 (avc1 / 0x31637661), yuv444p(tv, bt709, progressive), 1080x1080 [SAR 9:16 DAR 9:16], q=2-31, 30 fps, 15360 tbn (default)\n    Metadata:\n      handler_name    : VideoHandler\n      vendor_id       : [0][0][0][0]\n      encoder         : Lavc60.31.102 libx264\n    Side data:\n      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A\n  Stream #0:1(und): Audio: aac (LC) (mp4a / 0x6134706D), 24000 Hz, mono, fltp, 69 kb/s (default)\n    Metadata:\n      handler_name    : SoundHandler\n      vendor_id       : [0][0][0][0]\n      encoder         : Lavc60.31.102 aac\nframe=    0 fps=0.0 q=0.0 size=       0kB time=N/A bitrate=N/A speed=N/A    \rframe=    0 fps=0.0 q=0.0 size=       0kB time=00:00:00.93 bitrate=   0.4kbits/s speed=0.969x    \rframe=    0 fps=0.0 q=0.0 size=       0kB time=00:00:01.53 bitrate=   0.2kbits/s speed=1.05x    \rframe=    9 fps=4.5 q=29.0 size=       0kB time=00:00:02.17 bitrate=   0.2kbits/s speed=1.08x    \rframe=   29 fps= 12 q=29.0 size=       0kB time=00:00:02.90 bitrate=   0.1kbits/s speed=1.16x    \rframe=   46 fps= 15 q=29.0 size=     256kB time=00:00:03.37 bitrate= 622.3kbits/s speed=1.12x    \rframe=   61 fps= 17 q=29.0 size=     256kB time=00:00:03.96 bitrate= 528.6kbits/s speed=1.13x    \rframe=   74 fps= 18 q=29.0 size=     512kB time=00:00:04.39 bitrate= 954.5kbits/s speed=1.08x    \rframe=   95 fps= 21 q=29.0 size=     768kB time=00:00:05.07 bitrate=1239.2kbits/s speed=1.11x    \rframe=  119 fps= 23 q=29.0 size=     768kB time=00:00:05.88 bitrate=1068.6kbits/s speed=1.16x    \rframe=  141 fps= 25 q=29.0 size=    1024kB time=00:00:06.57 bitrate=1276.7kbits/s speed=1.18x    \rframe=  164 fps= 27 q=29.0 size=    1280kB time=00:00:07.33 bitrate=1428.9kbits/s speed= 1.2x    \rframe=  188 fps= 28 q=29.0 size=    1536kB time=00:00:08.23 bitrate=1528.1kbits/s speed=1.24x    \rframe=  212 fps= 30 q=29.0 size=    1792kB time=00:00:09.00 bitrate=1630.7kbits/s speed=1.26x    \rframe=  238 fps= 31 q=29.0 size=    1792kB time=00:00:09.89 bitrate=1483.1kbits/s speed=1.29x    \rframe=  265 fps= 32 q=29.0 size=    2048kB time=00:00:10.70 bitrate=1566.6kbits/s speed=1.31x    \rframe=  292 fps= 34 q=29.0 size=    2304kB time=00:00:11.60 bitrate=1626.4kbits/s speed=1.34x    \rframe=  318 fps= 35 q=29.0 size=    2560kB time=00:00:12.50 bitrate=1677.6kbits/s speed=1.36x    \rframe=  349 fps= 36 q=29.0 size=    2816kB time=00:00:13.56 bitrate=1700.3kbits/s speed= 1.4x    \rframe=  381 fps= 37 q=29.0 size=    3072kB time=00:00:14.63 bitrate=1719.6kbits/s speed=1.43x    \rframe=  407 fps= 37 q=29.0 size=    3328kB time=00:00:15.48 bitrate=1760.3kbits/s speed=1.43x    \rframe=  429 fps= 38 q=29.0 size=    3584kB time=00:00:16.17 bitrate=1815.7kbits/s speed=1.42x    \rframe=  457 fps= 39 q=29.0 size=    3840kB time=00:00:17.10 bitrate=1838.6kbits/s speed=1.44x    \rframe=  500 fps= 40 q=29.0 size=    4096kB time=00:00:18.60 bitrate=1803.8kbits/s speed= 1.5x    \rframe=  536 fps= 42 q=29.0 size=    4096kB time=00:00:19.79 bitrate=1694.9kbits/s speed=1.54x    \rframe=  569 fps= 42 q=29.0 size=    4352kB time=00:00:20.86 bitrate=1708.8kbits/s speed=1.56x    \rframe=  592 fps= 43 q=29.0 size=    4608kB time=00:00:21.63 bitrate=1745.1kbits/s speed=1.55x    \rframe=  602 fps= 41 q=29.0 size=    4608kB time=00:00:21.97 bitrate=1718.0kbits/s speed= 1.5x    \rframe=  612 fps= 40 q=29.0 size=    4608kB time=00:00:22.27 bitrate=1694.9kbits/s speed=1.47x    \rframe=  619 fps= 40 q=29.0 size=    4608kB time=00:00:22.57 bitrate=1672.5kbits/s speed=1.44x    \rframe=  622 fps= 38 q=29.0 size=    4608kB time=00:00:22.65 bitrate=1666.2kbits/s speed=1.39x    \rframe=  629 fps= 37 q=29.0 size=    4864kB time=00:00:22.86 bitrate=1742.3kbits/s speed=1.35x    \rframe=  631 fps= 36 q=29.0 size=    4864kB time=00:00:22.95 bitrate=1735.9kbits/s speed=1.32x    \rframe=  636 fps= 35 q=29.0 size=    4864kB time=00:00:23.04 bitrate=1729.4kbits/s speed=1.28x    \rframe=  644 fps= 35 q=29.0 size=    4864kB time=00:00:23.42 bitrate=1701.1kbits/s speed=1.26x    \rframe=  654 fps= 34 q=29.0 size=    4864kB time=00:00:23.72 bitrate=1679.7kbits/s speed=1.25x    \rframe=  663 fps= 34 q=29.0 size=    5120kB time=00:00:24.02 bitrate=1746.1kbits/s speed=1.23x    \rframe=  677 fps= 33 q=29.0 size=    5120kB time=00:00:24.40 bitrate=1718.6kbits/s speed= 1.2x    \rframe=  693 fps= 33 q=29.0 size=    5376kB time=00:00:25.00 bitrate=1761.4kbits/s speed= 1.2x    \rframe=  704 fps= 33 q=29.0 size=    5376kB time=00:00:25.34 bitrate=1737.7kbits/s speed=1.18x    \rframe=  718 fps= 33 q=29.0 size=    5376kB time=00:00:25.85 bitrate=1703.3kbits/s speed=1.18x    \rframe=  735 fps= 33 q=29.0 size=    5632kB time=00:00:26.41 bitrate=1746.9kbits/s speed=1.18x    \rframe=  748 fps= 33 q=29.0 size=    5632kB time=00:00:26.83 bitrate=1719.2kbits/s speed=1.17x    \rframe=  763 fps= 33 q=29.0 size=    5888kB time=00:00:27.30 bitrate=1766.4kbits/s speed=1.16x    \rframe=  784 fps= 33 q=29.0 size=    5888kB time=00:00:28.03 bitrate=1720.7kbits/s speed=1.17x    \rframe=  803 fps= 33 q=29.0 size=    6144kB time=00:00:28.67 bitrate=1755.4kbits/s speed=1.17x    \rframe=  821 fps= 33 q=29.0 size=    6144kB time=00:00:29.26 bitrate=1719.6kbits/s speed=1.17x    \rframe=  838 fps= 33 q=29.0 size=    6400kB time=00:00:29.86 bitrate=1755.4kbits/s speed=1.17x    \rframe=  861 fps= 33 q=29.0 size=    6400kB time=00:00:30.63 bitrate=1711.4kbits/s speed=1.17x    \rframe=  883 fps= 33 q=29.0 size=    6656kB time=00:00:31.36 bitrate=1738.7kbits/s speed=1.18x    \rframe=  910 fps= 34 q=29.0 size=    6912kB time=00:00:32.29 bitrate=1753.1kbits/s speed=1.19x    \rframe=  936 fps= 34 q=29.0 size=    7168kB time=00:00:33.10 bitrate=1773.5kbits/s speed= 1.2x    \rframe=  959 fps= 34 q=29.0 size=    7168kB time=00:00:33.87 bitrate=1733.3kbits/s speed= 1.2x    \rframe=  990 fps= 35 q=29.0 size=    7424kB time=00:00:34.90 bitrate=1742.6kbits/s speed=1.22x    \rframe= 1011 fps= 35 q=29.0 size=    7680kB time=00:00:35.62 bitrate=1766.0kbits/s speed=1.22x    \rframe= 1031 fps= 35 q=29.0 size=    7680kB time=00:00:36.26 bitrate=1734.8kbits/s speed=1.22x    \rframe= 1059 fps= 35 q=29.0 size=    7936kB time=00:00:37.20 bitrate=1747.4kbits/s speed=1.23x    \rframe= 1074 fps= 35 q=29.0 size=    7936kB time=00:00:37.67 bitrate=1725.6kbits/s speed=1.22x    \rframe= 1091 fps= 35 q=29.0 size=    8192kB time=00:00:38.27 bitrate=1753.5kbits/s speed=1.22x    \rframe= 1109 fps= 35 q=29.0 size=    8192kB time=00:00:38.86 bitrate=1726.5kbits/s speed=1.22x    \rframe= 1123 fps= 35 q=29.0 size=    8448kB time=00:00:39.33 bitrate=1759.2kbits/s speed=1.21x    \rframe= 1146 fps= 35 q=29.0 size=    8448kB time=00:00:40.10 bitrate=1725.6kbits/s speed=1.22x    \rframe= 1158 fps= 35 q=29.0 size=    8704kB time=00:00:40.53 bitrate=1759.1kbits/s speed=1.21x    \rframe= 1180 fps= 35 q=29.0 size=    8704kB time=00:00:41.25 bitrate=1728.2kbits/s speed=1.22x    \rframe= 1201 fps= 35 q=29.0 size=    8960kB time=00:00:41.94 bitrate=1750.1kbits/s speed=1.22x    \rframe= 1222 fps= 35 q=29.0 size=    8960kB time=00:00:42.66 bitrate=1720.3kbits/s speed=1.22x    \rframe= 1247 fps= 35 q=29.0 size=    9472kB time=00:00:43.47 bitrate=1784.7kbits/s speed=1.22x    \rframe= 1276 fps= 35 q=29.0 size=    9728kB time=00:00:44.45 bitrate=1792.5kbits/s speed=1.23x    \rframe= 1284 fps= 35 q=29.0 size=    9728kB time=00:00:44.67 bitrate=1783.9kbits/s speed=1.22x    \rframe= 1291 fps= 35 q=29.0 size=    9728kB time=00:00:44.97 bitrate=1772.1kbits/s speed=1.21x    \rframe= 1297 fps= 34 q=29.0 size=    9728kB time=00:00:45.14 bitrate=1765.4kbits/s speed= 1.2x    \rframe= 1305 fps= 34 q=29.0 size=    9984kB time=00:00:45.39 bitrate=1801.6kbits/s speed=1.19x    \rframe= 1313 fps= 34 q=29.0 size=    9984kB time=00:00:45.73 bitrate=1788.2kbits/s speed=1.18x    \rframe= 1323 fps= 34 q=29.0 size=    9984kB time=00:00:46.03 bitrate=1776.6kbits/s speed=1.17x    \rframe= 1329 fps= 33 q=29.0 size=    9984kB time=00:00:46.20 bitrate=1770.0kbits/s speed=1.16x    \rframe= 1342 fps= 33 q=29.0 size=   10240kB time=00:00:46.63 bitrate=1798.8kbits/s speed=1.15x    \rframe= 1358 fps= 33 q=29.0 size=   10240kB time=00:00:47.18 bitrate=1777.7kbits/s speed=1.15x    \rframe= 1367 fps= 33 q=29.0 size=   10496kB time=00:00:47.48 bitrate=1810.6kbits/s speed=1.15x    \rframe= 1386 fps= 33 q=29.0 size=   10496kB time=00:00:48.04 bitrate=1789.7kbits/s speed=1.14x    \rframe= 1414 fps= 33 q=29.0 size=   10752kB time=00:00:49.02 bitrate=1796.7kbits/s speed=1.15x    \rframe= 1436 fps= 33 q=29.0 size=   10752kB time=00:00:49.70 bitrate=1772.0kbits/s speed=1.16x    \rframe= 1448 fps= 33 q=29.0 size=   11008kB time=00:00:50.17 bitrate=1797.2kbits/s speed=1.15x    \rframe= 1466 fps= 33 q=29.0 size=   11264kB time=00:00:50.77 bitrate=1817.4kbits/s speed=1.15x    \rframe= 1487 fps= 33 q=29.0 size=   11520kB time=00:00:51.49 bitrate=1832.5kbits/s speed=1.15x    \rframe= 1502 fps= 33 q=29.0 size=   11520kB time=00:00:51.96 bitrate=1816.0kbits/s speed=1.15x    \rframe= 1519 fps= 33 q=29.0 size=   11776kB time=00:00:52.52 bitrate=1836.7kbits/s speed=1.15x    \rframe= 1534 fps= 33 q=29.0 size=   11776kB time=00:00:53.03 bitrate=1819.0kbits/s speed=1.15x    \rframe= 1550 fps= 33 q=29.0 size=   12032kB time=00:00:53.58 bitrate=1839.3kbits/s speed=1.14x    \rframe= 1571 fps= 33 q=29.0 size=   12544kB time=00:00:54.27 bitrate=1893.4kbits/s speed=1.15x    \rframe= 1594 fps= 33 q=29.0 size=   12544kB time=00:00:55.04 bitrate=1867.0kbits/s speed=1.15x    \rframe= 1619 fps= 33 q=29.0 size=   12800kB time=00:00:55.89 bitrate=1876.0kbits/s speed=1.16x    \rframe= 1647 fps= 34 q=29.0 size=   12800kB time=00:00:56.83 bitrate=1845.1kbits/s speed=1.16x    \rframe= 1679 fps= 34 q=29.0 size=   13056kB time=00:00:57.85 bitrate=1848.6kbits/s speed=1.17x    \rframe= 1703 fps= 34 q=29.0 size=   13056kB time=00:00:58.66 bitrate=1823.1kbits/s speed=1.18x    \rframe= 1733 fps= 34 q=29.0 size=   13312kB time=00:00:59.60 bitrate=1829.6kbits/s speed=1.18x    \rframe= 1772 fps= 35 q=29.0 size=   13312kB time=00:01:00.97 bitrate=1788.6kbits/s speed= 1.2x    \rframe= 1806 fps= 35 q=29.0 size=   13568kB time=00:01:02.12 bitrate=1789.2kbits/s speed=1.21x    \rframe= 1834 fps= 35 q=29.0 size=   13568kB time=00:01:03.06 bitrate=1762.6kbits/s speed=1.22x    \rframe= 1863 fps= 36 q=29.0 size=   13824kB time=00:01:04.00 bitrate=1769.5kbits/s speed=1.22x    \rframe= 1887 fps= 36 q=29.0 size=   14080kB time=00:01:04.81 bitrate=1779.7kbits/s speed=1.22x    \rframe= 1901 fps= 36 q=29.0 size=   14080kB time=00:01:05.23 bitrate=1768.1kbits/s speed=1.22x    \rframe= 1925 fps= 36 q=29.0 size=   14336kB time=00:01:06.09 bitrate=1777.0kbits/s speed=1.22x    \rframe= 1946 fps= 36 q=29.0 size=   14336kB time=00:01:06.77 bitrate=1758.8kbits/s speed=1.22x    \rframe= 1967 fps= 36 q=29.0 size=   14592kB time=00:01:07.49 bitrate=1771.0kbits/s speed=1.23x    \rframe= 1999 fps= 36 q=29.0 size=   14848kB time=00:01:08.56 bitrate=1774.0kbits/s speed=1.23x    \rframe= 2034 fps= 36 q=29.0 size=   15104kB time=00:01:09.67 bitrate=1775.9kbits/s speed=1.24x    \rframe= 2065 fps= 36 q=29.0 size=   15104kB time=00:01:10.74 bitrate=1749.1kbits/s speed=1.25x    \rframe= 2099 fps= 37 q=29.0 size=   15360kB time=00:01:11.89 bitrate=1750.2kbits/s speed=1.26x    \rframe= 2131 fps= 37 q=29.0 size=   15360kB time=00:01:12.96 bitrate=1724.6kbits/s speed=1.27x    \rframe= 2160 fps= 37 q=29.0 size=   15616kB time=00:01:13.89 bitrate=1731.1kbits/s speed=1.27x    \rframe= 2168 fps= 37 q=29.0 size=   15616kB time=00:01:14.19 bitrate=1724.1kbits/s speed=1.26x    \rframe= 2175 fps= 37 q=29.0 size=   15616kB time=00:01:14.41 bitrate=1719.2kbits/s speed=1.26x    \rframe= 2186 fps= 37 q=29.0 size=   15616kB time=00:01:14.70 bitrate=1712.3kbits/s speed=1.25x    \rframe= 2193 fps= 36 q=29.0 size=   15616kB time=00:01:15.00 bitrate=1705.5kbits/s speed=1.24x    \rframe= 2199 fps= 36 q=29.0 size=   15872kB time=00:01:15.22 bitrate=1728.5kbits/s speed=1.23x    \rframe= 2206 fps= 36 q=29.0 size=   15872kB time=00:01:15.43 bitrate=1723.7kbits/s speed=1.23x    \rframe= 2213 fps= 36 q=29.0 size=   15872kB time=00:01:15.69 bitrate=1717.8kbits/s speed=1.22x    \rframe= 2221 fps= 35 q=29.0 size=   15872kB time=00:01:15.90 bitrate=1713.0kbits/s speed=1.21x    \rframe= 2229 fps= 35 q=29.0 size=   15872kB time=00:01:16.20 bitrate=1706.3kbits/s speed=1.21x    \rframe= 2236 fps= 35 q=29.0 size=   15872kB time=00:01:16.45 bitrate=1700.6kbits/s speed= 1.2x    \rframe= 2243 fps= 35 q=29.0 size=   16128kB time=00:01:16.67 bitrate=1723.2kbits/s speed=1.19x    \rframe= 2260 fps= 35 q=29.0 size=   16128kB time=00:01:17.22 bitrate=1710.8kbits/s speed=1.19x    \rframe= 2278 fps= 35 q=29.0 size=   16128kB time=00:01:17.82 bitrate=1697.7kbits/s speed=1.19x    \rframe= 2295 fps= 35 q=29.0 size=   16384kB time=00:01:18.42 bitrate=1711.5kbits/s speed=1.19x    \rframe= 2310 fps= 35 q=29.0 size=   16384kB time=00:01:18.89 bitrate=1701.3kbits/s speed=1.19x    \rframe= 2327 fps= 35 q=29.0 size=   16640kB time=00:01:19.48 bitrate=1714.9kbits/s speed=1.19x    \rframe= 2347 fps= 35 q=29.0 size=   16640kB time=00:01:20.17 bitrate=1700.3kbits/s speed=1.19x    \rframe= 2365 fps= 35 q=29.0 size=   16640kB time=00:01:20.76 bitrate=1687.7kbits/s speed=1.19x    \rframe= 2382 fps= 35 q=29.0 size=   16640kB time=00:01:21.36 bitrate=1675.3kbits/s speed=1.19x    \rframe= 2402 fps= 35 q=29.0 size=   16896kB time=00:01:22.00 bitrate=1687.8kbits/s speed=1.19x    \rframe= 2422 fps= 35 q=29.0 size=   16896kB time=00:01:22.60 bitrate=1675.6kbits/s speed=1.19x    \rframe= 2445 fps= 35 q=29.0 size=   16896kB time=00:01:23.37 bitrate=1660.2kbits/s speed=1.19x    \rframe= 2465 fps= 35 q=29.0 size=   17152kB time=00:01:24.09 bitrate=1670.8kbits/s speed=1.19x    \rframe= 2494 fps= 35 q=29.0 size=   17152kB time=00:01:25.03 bitrate=1652.4kbits/s speed=1.19x    \rframe= 2515 fps= 35 q=29.0 size=   17408kB time=00:01:25.76 bitrate=1662.9kbits/s speed=1.19x    \rframe= 2531 fps= 35 q=29.0 size=   17664kB time=00:01:26.27 bitrate=1677.3kbits/s speed=1.19x    \rframe= 2556 fps= 35 q=29.0 size=   17920kB time=00:01:27.12 bitrate=1684.9kbits/s speed=1.19x    \rframe= 2568 fps= 35 q=29.0 size=   17920kB time=00:01:27.50 bitrate=1677.5kbits/s speed=1.19x    \rframe= 2588 fps= 35 q=29.0 size=   17920kB time=00:01:28.19 bitrate=1664.6kbits/s speed=1.19x    \rframe= 2603 fps= 35 q=29.0 size=   18176kB time=00:01:28.70 bitrate=1678.6kbits/s speed=1.19x    \rframe= 2629 fps= 35 q=29.0 size=   18432kB time=00:01:29.55 bitrate=1686.0kbits/s speed=1.19x    \rframe= 2655 fps= 35 q=29.0 size=   18432kB time=00:01:30.41 bitrate=1670.1kbits/s speed= 1.2x    \rframe= 2676 fps= 35 q=29.0 size=   18688kB time=00:01:31.13 bitrate=1679.8kbits/s speed= 1.2x    \rframe= 2689 fps= 35 q=29.0 size=   18688kB time=00:01:31.56 bitrate=1672.0kbits/s speed= 1.2x    \rframe= 2707 fps= 35 q=29.0 size=   18944kB time=00:01:32.16 bitrate=1683.9kbits/s speed=1.19x    \rframe= 2735 fps= 35 q=29.0 size=   19200kB time=00:01:33.09 bitrate=1689.5kbits/s speed= 1.2x    \rframe= 2759 fps= 35 q=29.0 size=   19456kB time=00:01:33.86 bitrate=1698.0kbits/s speed= 1.2x    \rframe= 2783 fps= 35 q=29.0 size=   19456kB time=00:01:34.67 bitrate=1683.4kbits/s speed= 1.2x    \rframe= 2810 fps= 35 q=29.0 size=   19712kB time=00:01:35.57 bitrate=1689.6kbits/s speed=1.21x    \rframe= 2836 fps= 36 q=29.0 size=   19968kB time=00:01:36.46 bitrate=1695.7kbits/s speed=1.21x    \rframe= 2852 fps= 36 q=29.0 size=   20224kB time=00:01:36.93 bitrate=1709.1kbits/s speed=1.21x    \rframe= 2856 fps= 35 q=29.0 size=   20224kB time=00:01:37.10 bitrate=1706.1kbits/s speed= 1.2x    \rframe= 2871 fps= 35 q=29.0 size=   20480kB time=00:01:37.62 bitrate=1718.6kbits/s speed=1.19x    \rframe= 2877 fps= 35 q=29.0 size=   20480kB time=00:01:37.83 bitrate=1714.9kbits/s speed=1.19x    \rframe= 2887 fps= 35 q=29.0 size=   20480kB time=00:01:38.13 bitrate=1709.6kbits/s speed=1.18x    \rframe= 2888 fps= 34 q=29.0 size=   20480kB time=00:01:38.17 bitrate=1708.9kbits/s speed=1.16x    \rframe= 2897 fps= 34 q=29.0 size=   20480kB time=00:01:38.47 bitrate=1703.7kbits/s speed=1.16x    \rframe= 2901 fps= 34 q=29.0 size=   20480kB time=00:01:38.60 bitrate=1701.5kbits/s speed=1.15x    \rframe= 2908 fps= 34 q=29.0 size=   20736kB time=00:01:38.77 bitrate=1719.8kbits/s speed=1.15x    \rframe= 2922 fps= 34 q=29.0 size=   20736kB time=00:01:39.24 bitrate=1711.7kbits/s speed=1.15x    \rframe= 2933 fps= 34 q=29.0 size=   20736kB time=00:01:39.66 bitrate=1704.3kbits/s speed=1.14x    \rframe= 2947 fps= 34 q=29.0 size=   20992kB time=00:01:40.13 bitrate=1717.3kbits/s speed=1.14x    \rframe= 2958 fps= 34 q=29.0 size=   20992kB time=00:01:40.52 bitrate=1710.7kbits/s speed=1.14x    \rframe= 2970 fps= 33 q=26.0 size=   21248kB time=00:01:40.90 bitrate=1725.0kbits/s speed=1.14x    \rframe= 2987 fps= 33 q=29.0 size=   21504kB time=00:01:41.50 bitrate=1735.5kbits/s speed=1.14x    \rframe= 3002 fps= 33 q=29.0 size=   21504kB time=00:01:41.97 bitrate=1727.5kbits/s speed=1.14x    \rframe= 3021 fps= 33 q=29.0 size=   21760kB time=00:01:42.57 bitrate=1737.9kbits/s speed=1.14x    \rframe= 3034 fps= 33 q=29.0 size=   21760kB time=00:01:43.04 bitrate=1730.0kbits/s speed=1.13x    \rframe= 3050 fps= 33 q=29.0 size=   22016kB time=00:01:43.59 bitrate=1741.0kbits/s speed=1.13x    \rframe= 3066 fps= 33 q=29.0 size=   22016kB time=00:01:44.10 bitrate=1732.4kbits/s speed=1.13x    \rframe= 3081 fps= 33 q=29.0 size=   22272kB time=00:01:44.57 bitrate=1744.7kbits/s speed=1.13x    \rframe= 3101 fps= 33 q=29.0 size=   22528kB time=00:01:45.30 bitrate=1752.6kbits/s speed=1.13x    \rframe= 3116 fps= 33 q=29.0 size=   22528kB time=00:01:45.77 bitrate=1744.8kbits/s speed=1.13x    \rframe= 3137 fps= 33 q=29.0 size=   22784kB time=00:01:46.41 bitrate=1754.0kbits/s speed=1.13x    \rframe= 3150 fps= 33 q=29.0 size=   23040kB time=00:01:46.92 bitrate=1765.2kbits/s speed=1.13x    \rframe= 3164 fps= 33 q=29.0 size=   23040kB time=00:01:47.39 bitrate=1757.5kbits/s speed=1.13x    \rframe= 3178 fps= 33 q=29.0 size=   23296kB time=00:01:47.86 bitrate=1769.3kbits/s speed=1.13x    \rframe= 3195 fps= 33 q=29.0 size=   23296kB time=00:01:48.37 bitrate=1761.0kbits/s speed=1.13x    \rframe= 3206 fps= 33 q=29.0 size=   23552kB time=00:01:48.80 bitrate=1773.3kbits/s speed=1.13x    \rframe= 3221 fps= 33 q=29.0 size=   23552kB time=00:01:49.26 bitrate=1765.7kbits/s speed=1.12x    \rframe= 3235 fps= 33 q=29.0 size=   23808kB time=00:01:49.73 bitrate=1777.3kbits/s speed=1.12x    \rframe= 3255 fps= 33 q=29.0 size=   24064kB time=00:01:50.42 bitrate=1785.3kbits/s speed=1.12x    \rframe= 3271 fps= 33 q=29.0 size=   24064kB time=00:01:50.93 bitrate=1777.0kbits/s speed=1.12x    \rframe= 3291 fps= 33 q=29.0 size=   24320kB time=00:01:51.57 bitrate=1785.6kbits/s speed=1.12x    \rframe= 3307 fps= 33 q=29.0 size=   24320kB time=00:01:52.17 bitrate=1776.1kbits/s speed=1.13x    \rframe= 3330 fps= 33 q=29.0 size=   24576kB time=00:01:52.93 bitrate=1782.6kbits/s speed=1.13x    \rframe= 3351 fps= 33 q=29.0 size=   24832kB time=00:01:53.62 bitrate=1790.4kbits/s speed=1.13x    \rframe= 3372 fps= 33 q=29.0 size=   24832kB time=00:01:54.30 bitrate=1779.7kbits/s speed=1.13x    \r[out#0/mp4 @ 0x7f52f050a680] video:24506kB audio:1081kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.352245%\nframe= 3449 fps= 33 q=-1.0 Lsize=   25677kB time=00:01:54.90 bitrate=1830.7kbits/s speed= 1.1x    \n[libx264 @ 0x7f52eaad4980] frame I:15    Avg QP:17.90  size: 67405\n[libx264 @ 0x7f52eaad4980] frame P:1390  Avg QP:21.10  size: 11760\n[libx264 @ 0x7f52eaad4980] frame B:2044  Avg QP:24.54  size:  3785\n[libx264 @ 0x7f52eaad4980] consecutive B-frames:  4.3% 48.0%  6.4% 41.3%\n[libx264 @ 0x7f52eaad4980] mb I  I16..4: 20.6% 62.1% 17.3%\n[libx264 @ 0x7f52eaad4980] mb P  I16..4:  8.0% 13.3%  1.5%  P16..4: 22.9%  5.3%  2.0%  0.0%  0.0%    skip:46.9%\n[libx264 @ 0x7f52eaad4980] mb B  I16..4:  1.7%  2.7%  0.2%  B16..8: 22.0%  2.1%  0.2%  direct: 0.4%  skip:70.8%  L0:41.9% L1:55.9% BI: 2.2%\n[libx264 @ 0x7f52eaad4980] 8x8 transform intra:58.6% inter:85.3%\n[libx264 @ 0x7f52eaad4980] coded y,u,v intra: 27.2% 8.7% 8.4% inter: 5.3% 2.0% 1.7%\n[libx264 @ 0x7f52eaad4980] i16 v,h,dc,p: 25% 37% 14% 23%\n[libx264 @ 0x7f52eaad4980] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 20% 30% 27%  3%  4%  3%  6%  3%  4%\n[libx264 @ 0x7f52eaad4980] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 20% 34% 14%  4%  6%  4%  9%  3%  6%\n[libx264 @ 0x7f52eaad4980] Weighted P-Frames: Y:3.3% UV:0.5%\n[libx264 @ 0x7f52eaad4980] ref P L0: 64.2% 13.9% 15.4%  6.3%  0.1%\n[libx264 @ 0x7f52eaad4980] ref B L0: 85.0% 13.0%  2.0%\n[libx264 @ 0x7f52eaad4980] ref B L1: 97.9%  2.1%\n[libx264 @ 0x7f52eaad4980] kb/s:1746.15\n[aac @ 0x7f52eb21b900] Qavg: 5578.846",
+          "stdout": ""
+        }
+      }
+    ],
+    "On form submission": [
+      {
+        "json": {
+          "Input Your Story": "Our family “movie night” tradition is dead and I couldn’t be happier. A few years ago, I started doing weekly family movie nights to spend more time together. It sounded wholesome, and honestly, it was at first. We’d make popcorn, pile up on the couch, and take turns picking movies. The kids were excited. I was excited. It felt like we were doing something right.  But slowly it became a chore. The kids would fight over which movie to watch. Someone always hated the pick. They’d get bored 20 minutes in and start bickering or playing on their phones. I’d end up frustrated, sitting there alone watching some random animated sequel I didn’t even like. Meanwhile, I was stressing about work stuff I was ignoring just to keep this “tradition” alive.  So this spring, after yet another failed movie night where everyone ended up storming off, I just… stopped. I didn’t announce it. I just didn’t bring it up again. And nobody noticed. Not even once.  And honestly? It’s been great. We still hang out, just more naturally. Sometimes we play board games. Sometimes we take walks. Sometimes we all do our own thing and that’s okay too. I’m not forcing “quality time” anymore just because I saw it on Pinterest.  Edit: If weekly movie night works for your family, that’s amazing. Keep doing what brings you joy. But if it’s become another checkbox in a never-ending list of things that are supposed to make you a “good parent,” let it go. You’re allowed to outgrow traditions. Your kids won’t remember every themed night they’ll remember how you made them feel. And I’d rather be present and relaxed than stressed and pretending.",
+          "submittedAt": "2025-06-27T05:11:16.531-04:00",
+          "formMode": "test"
+        }
+      }
+    ],
+    "Convert To Speech": [
+      {
+        "json": {
+          "Input Your Story": "Our family “movie night” tradition is dead and I couldn’t be happier. A few years ago, I started doing weekly family movie nights to spend more time together. It sounded wholesome, and honestly, it was at first. We’d make popcorn, pile up on the couch, and take turns picking movies. The kids were excited. I was excited. It felt like we were doing something right.  But slowly it became a chore. The kids would fight over which movie to watch. Someone always hated the pick. They’d get bored 20 minutes in and start bickering or playing on their phones. I’d end up frustrated, sitting there alone watching some random animated sequel I didn’t even like. Meanwhile, I was stressing about work stuff I was ignoring just to keep this “tradition” alive.  So this spring, after yet another failed movie night where everyone ended up storming off, I just… stopped. I didn’t announce it. I just didn’t bring it up again. And nobody noticed. Not even once.  And honestly? It’s been great. We still hang out, just more naturally. Sometimes we play board games. Sometimes we take walks. Sometimes we all do our own thing and that’s okay too. I’m not forcing “quality time” anymore just because I saw it on Pinterest.  Edit: If weekly movie night works for your family, that’s amazing. Keep doing what brings you joy. But if it’s become another checkbox in a never-ending list of things that are supposed to make you a “good parent,” let it go. You’re allowed to outgrow traditions. Your kids won’t remember every themed night they’ll remember how you made them feel. And I’d rather be present and relaxed than stressed and pretending.",
+          "submittedAt": "2025-06-27T05:11:16.531-04:00",
+          "formMode": "test"
+        }
+      }
+    ],
+    "Upload TTS Voice": [
+      {
+        "json": {
+          "size": 578736,
+          "mime_type": "audio/mpeg",
+          "is_image": false,
+          "image_width": null,
+          "image_height": null,
+          "uploaded_at": "2025-06-27T09:11:39.529826Z",
+          "url": "http://5.189.146.143:85/media/user_files/mQ1SKNGbBVkQ21kPNTbo5aTTAievBt16_0ae906936ab92a4e4ed4516139f70ac67abaa04ad77dc61bf0895a5c84d2dc9d.mp3",
+          "thumbnails": null,
+          "name": "mQ1SKNGbBVkQ21kPNTbo5aTTAievBt16_0ae906936ab92a4e4ed4516139f70ac67abaa04ad77dc61bf0895a5c84d2dc9d.mp3",
+          "original_name": "speech.mp3"
+        }
+      }
+    ],
+    "Update Base ": [
+      {
+        "json": {
+          "id": 7,
+          "order": "3.00000000000000000000",
+          "Row Id": "7",
+          "Script": "Our family “movie night” tradition is dead and I couldn’t be happier. A few years ago, I started doing weekly family movie nights to spend more time together. It sounded wholesome, and honestly, it was at first. We’d make popcorn, pile up on the couch, and take turns picking movies. The kids were excited. I was excited. It felt like we were doing something right.  But slowly it became a chore. The kids would fight over which movie to watch. Someone always hated the pick. They’d get bored 20 minutes in and start bickering or playing on their phones. I’d end up frustrated, sitting there alone watching some random animated sequel I didn’t even like. Meanwhile, I was stressing about work stuff I was ignoring just to keep this “tradition” alive.  So this spring, after yet another failed movie night where everyone ended up storming off, I just… stopped. I didn’t announce it. I just didn’t bring it up again. And nobody noticed. Not even once.  And honestly? It’s been great. We still hang out, just more naturally. Sometimes we play board games. Sometimes we take walks. Sometimes we all do our own thing and that’s okay too. I’m not forcing “quality time” anymore just because I saw it on Pinterest.  Edit: If weekly movie night works for your family, that’s amazing. Keep doing what brings you joy. But if it’s become another checkbox in a never-ending list of things that are supposed to make you a “good parent,” let it go. You’re allowed to outgrow traditions. Your kids won’t remember every themed night they’ll remember how you made them feel. And I’d rather be present and relaxed than stressed and pretending.",
+          "tts url": "http://5.189.146.143:85/media/user_files/mQ1SKNGbBVkQ21kPNTbo5aTTAievBt16_0ae906936ab92a4e4ed4516139f70ac67abaa04ad77dc61bf0895a5c84d2dc9d.mp3",
+          "Final Url": "",
+          "Title": null,
+          "Description": null,
+          "hashtag": null,
+          "tag": null
+        }
+      }
+    ],
+    "Combine Clips3": [
+      {
+        "json": {
+          "build_number": 186,
+          "code": 200,
+          "id": "black-overlay-bg-audio",
+          "job_id": "c1a58ef1-ed17-47f8-9562-8d636fc67dc6",
+          "message": "success",
+          "pid": 8839,
+          "queue_id": 131835132584480,
+          "queue_length": 0,
+          "queue_time": 0,
+          "response": [
+            {
+              "file_url": "http://5.189.146.143:9000/nca-toolkit/c1a58ef1-ed17-47f8-9562-8d636fc67dc6_output_0.mp4"
+            }
+          ],
+          "run_time": 155.858,
+          "total_time": 155.858
+        }
+      }
+    ],
+    "Create Captions": [
+      {
+        "json": {
+          "build_number": 186,
+          "code": 200,
+          "id": "black-overlay-bg-audio",
+          "job_id": "268d112b-48b9-4981-93bb-e7759bc717d2",
+          "message": "success",
+          "pid": 8839,
+          "queue_id": 131835132584480,
+          "queue_length": 0,
+          "queue_time": 0,
+          "response": "http://5.189.146.143:9000/nca-toolkit/268d112b-48b9-4981-93bb-e7759bc717d2_captioned.mp4",
+          "run_time": 233.347,
+          "total_time": 233.347
+        }
+      }
+    ],
+    "Update Base 1": [
+      {
+        "json": {
+          "id": 7,
+          "order": "3.00000000000000000000",
+          "Row Id": "7",
+          "Script": "Our family “movie night” tradition is dead and I couldn’t be happier. A few years ago, I started doing weekly family movie nights to spend more time together. It sounded wholesome, and honestly, it was at first. We’d make popcorn, pile up on the couch, and take turns picking movies. The kids were excited. I was excited. It felt like we were doing something right.  But slowly it became a chore. The kids would fight over which movie to watch. Someone always hated the pick. They’d get bored 20 minutes in and start bickering or playing on their phones. I’d end up frustrated, sitting there alone watching some random animated sequel I didn’t even like. Meanwhile, I was stressing about work stuff I was ignoring just to keep this “tradition” alive.  So this spring, after yet another failed movie night where everyone ended up storming off, I just… stopped. I didn’t announce it. I just didn’t bring it up again. And nobody noticed. Not even once.  And honestly? It’s been great. We still hang out, just more naturally. Sometimes we play board games. Sometimes we take walks. Sometimes we all do our own thing and that’s okay too. I’m not forcing “quality time” anymore just because I saw it on Pinterest.  Edit: If weekly movie night works for your family, that’s amazing. Keep doing what brings you joy. But if it’s become another checkbox in a never-ending list of things that are supposed to make you a “good parent,” let it go. You’re allowed to outgrow traditions. Your kids won’t remember every themed night they’ll remember how you made them feel. And I’d rather be present and relaxed than stressed and pretending.",
+          "tts url": "http://5.189.146.143:85/media/user_files/mQ1SKNGbBVkQ21kPNTbo5aTTAievBt16_0ae906936ab92a4e4ed4516139f70ac67abaa04ad77dc61bf0895a5c84d2dc9d.mp3",
+          "Final Url": "http://5.189.146.143:9000/nca-toolkit/268d112b-48b9-4981-93bb-e7759bc717d2_captioned.mp4",
+          "Title": null,
+          "Description": null,
+          "hashtag": null,
+          "tag": null
+        }
+      }
+    ]
+  },
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Convert To Speech",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Update Base 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert To Speech": {
+      "main": [
+        [
+          {
+            "node": "Upload TTS Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload TTS Voice": {
+      "main": [
+        [
+          {
+            "node": "Update Base ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Base ": {
+      "main": [
+        [
+          {
+            "node": "Combine Clips3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Clips3": {
+      "main": [
+        [
+          {
+            "node": "Create Captions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Captions": {
+      "main": [
+        [
+          {
+            "node": "Update Base 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Base 1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Command": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mistral Cloud Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Update Base 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Base 2": {
+      "main": [
+        []
+      ]
+    },
+    "Generating Video Name": {
+      "main": [
+        [
+          {
+            "node": "Execute Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Facebook Graph API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Base 3": {
+      "main": [
+        [
+          {
+            "node": "HTTP Download",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Download": {
+      "main": [
+        [
+          {
+            "node": "Set MimeType1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set MimeType1": {
+      "main": [
+        [
+          {
+            "node": "Post To Facebook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1263cdd5-d802-4035-95c3-4335903689cf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9f31cd3ea80b24a98f21bf25ed4e6650083354deb14a05ddf076ba7e06f297ef"
+  },
+  "id": "Xw5dviaWnhgSdyeN",
+  "tags": []
+}

@@ -1,0 +1,230 @@
+{
+  "name": "Postando no TikTok",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        180
+      ],
+      "id": "ee3bda73-2c12-470c-9f4c-39dcefe02f42",
+      "name": "When clicking ‘Test workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6996c892-b6ac-4074-b7a1-ed4389a94ae3",
+              "name": "apiKey",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "c9aabc71-9746-4602-8dda-7f7ff34d7de9",
+              "name": "bucket",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "4c269610-57a3-41a6-baf6-bce0e8049706",
+              "name": "fileName",
+              "value": "output.mp4",
+              "type": "string"
+            },
+            {
+              "id": "8ed908c2-7fb8-4025-84e8-2b00286e8d1b",
+              "name": "videoTitle",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "bd8a1773-3a0b-4d7c-852b-8af57dcb9566",
+              "name": "userName",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -180,
+        180
+      ],
+      "id": "741e0d42-2abc-482d-94d7-8da7b6f79e40",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "content": "# Posta video no TikTok\n## https://app.upload-post.com",
+        "height": 480,
+        "width": 360,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        300,
+        -120
+      ],
+      "typeVersion": 1,
+      "id": "b51eb4ad-b298-4caf-8077-916317918f90",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.upload-post.com/api/upload",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ $('Edit Fields').item.json.apiKey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "title",
+              "value": "={{ $('Edit Fields').item.json.videoTitle }}"
+            },
+            {
+              "name": "user",
+              "value": "={{ $('Edit Fields').item.json.userName }}"
+            },
+            {
+              "name": "platform[]",
+              "value": "tiktok"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "video",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        420,
+        180
+      ],
+      "id": "3cbf17cb-cb5b-4d36-84fc-1636df09cd20",
+      "name": "UPLOAD-POST"
+    },
+    {
+      "parameters": {
+        "bucketName": "={{ $json.bucket }}",
+        "fileKey": "={{ $json.fileName }}"
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        100,
+        180
+      ],
+      "id": "c83e3d2a-9f9d-4824-b306-1683b7b3c439",
+      "name": "S3",
+      "credentials": {
+        "s3": {
+          "id": "ZtHnpJtT8XykfVJF",
+          "name": "S3 account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Faz download do video no Minio",
+        "height": 360
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        40,
+        0
+      ],
+      "id": "4af9b888-d20e-44ab-88c2-d8defabe2b36",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Variáveis\n### - apiKey do upload-post\n### - Nome do bucket\n### - Nome do arquivo do video\n### Titulo do video no Tiktok\n### Nome do user do upload-post\n",
+        "height": 460,
+        "width": 300,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -100
+      ],
+      "id": "2319e83a-1b15-478c-9911-b2ef4adf127d",
+      "name": "Sticky Note2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "S3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Test workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "S3": {
+      "main": [
+        [
+          {
+            "node": "UPLOAD-POST",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a4222d1d-a692-47c4-a2f7-252517322467",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b2b5b6d0be1f5de4d03e2cb5edd7d4eb64cacd6f240be3360c36f8bf0a18f0a6"
+  },
+  "id": "2LAzQW2dkhJstyzF",
+  "tags": [
+    {
+      "createdAt": "2025-02-11T19:25:55.664Z",
+      "updatedAt": "2025-02-11T19:25:55.664Z",
+      "id": "0RlQcwCVuh4R4sIM",
+      "name": "🥷🏼 Ninja Automações"
+    }
+  ]
+}

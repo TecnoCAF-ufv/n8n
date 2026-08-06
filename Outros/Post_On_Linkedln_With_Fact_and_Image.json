@@ -1,0 +1,526 @@
+{
+  "name": "Post On Linkedln With Fact and Image",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "// Extract keyword from the generated post for image search\nconst post = $input.first().json.output;\n\n// Define keyword mapping based on crypto terms\nconst keywordMap = {\n  'bitcoin': 'bitcoin cryptocurrency',\n  'ethereum': 'ethereum blockchain',\n  'blockchain': 'blockchain technology',\n  'crypto': 'cryptocurrency digital',\n  'mining': 'cryptocurrency mining',\n  'nft': 'nft digital art',\n  'defi': 'decentralized finance',\n  'wallet': 'digital wallet',\n  'exchange': 'cryptocurrency exchange',\n  'smart contract': 'smart contracts',\n  'altcoin': 'altcoin cryptocurrency',\n  'trading': 'cryptocurrency trading',\n  'market': 'financial market',\n  'price': 'financial chart',\n  'adoption': 'technology adoption',\n  'regulation': 'financial regulation',\n  'security': 'cybersecurity',\n  'energy': 'renewable energy',\n  'web3': 'web3 technology',\n  'metaverse': 'metaverse virtual',\n  'stablecoin': 'stablecoin currency'\n};\n\n// Convert post to lowercase for matching\nconst lowerPost = post.toLowerCase();\n\n// Find the best matching keyword\nlet selectedKeyword = 'cryptocurrency'; // default fallback\nlet maxScore = 0;\n\nfor (const [key, value] of Object.entries(keywordMap)) {\n  if (lowerPost.includes(key)) {\n    // Prioritize longer, more specific matches\n    const score = key.length;\n    if (score > maxScore) {\n      maxScore = score;\n      selectedKeyword = value;\n    }\n  }\n}\n\n// If no specific match found, use category-based keywords\nif (maxScore === 0) {\n  const category = $('Generate Unique Context1').first().json.category;\n  \n  const categoryKeywords = {\n    'Bitcoin Origins & History': 'bitcoin history',\n    'Ethereum & Smart Contracts': 'ethereum blockchain',\n    'DeFi Protocols & Innovation': 'defi finance',\n    'NFT Stories & Culture': 'nft digital art',\n    'Crypto Mining & Energy': 'cryptocurrency mining',\n    'Blockchain Technology Deep Dive': 'blockchain technology',\n    'Market Crashes & Recovery': 'financial market',\n    'Crypto Adoption Stories': 'cryptocurrency adoption',\n    'Security & Hacking Events': 'cybersecurity',\n    'Altcoin Innovation': 'altcoin cryptocurrency',\n    'Regulatory Milestones': 'financial regulation',\n    'Technical Breakthroughs': 'technology innovation',\n    'Crypto Psychology & Behavior': 'cryptocurrency trading',\n    'Enterprise Blockchain': 'enterprise blockchain',\n    'Web3 & Metaverse': 'web3 metaverse',\n    'Stablecoin Mechanics': 'stablecoin currency',\n    'Cross-chain Technology': 'blockchain network',\n    'Crypto Art & Collectibles': 'crypto art nft'\n  };\n  \n  selectedKeyword = categoryKeywords[category] || 'cryptocurrency';\n}\n\nreturn {\n  post: post,\n  imageKeyword: selectedKeyword,\n  category: $('Generate Unique Context1').first().json.category\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2080,
+        -680
+      ],
+      "id": "09040690-1753-4d65-90f2-b17ef39a9f13",
+      "name": "Extract Image Keyword",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "url": "=https://pixabay.com/api/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "50690863-3175642875c54e5e6bdc9a44d"
+            },
+            {
+              "name": "q",
+              "value": "={{ $json.imageKeyword }}"
+            },
+            {
+              "name": "image_type",
+              "value": "photo"
+            },
+            {
+              "name": "orientation",
+              "value": "horizontal"
+            },
+            {
+              "name": "category",
+              "value": "business"
+            },
+            {
+              "name": "min_width",
+              "value": "640"
+            },
+            {
+              "name": "min_height",
+              "value": "480"
+            },
+            {
+              "name": "per_page",
+              "value": "3"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1900,
+        -640
+      ],
+      "id": "72ca325c-b345-4d55-8d15-88ed936c38c1",
+      "name": "Search Pixabay Images",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "VizqCtMYsZyvns0I",
+          "name": "twitterapi"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Select a random image from Pixabay results\nconst pixabayResponse = $input.first().json;\nconst images = pixabayResponse.hits;\n\nif (!images || images.length === 0) {\n  // Return error if no images found\n  return {\n    error: 'No images found',\n    post: $('Extract Image Keyword').first().json.post,\n    imageUrl: null\n  };\n}\n\n// Select a random image from the results\nconst randomIndex = Math.floor(Math.random() * images.length);\nconst selectedImage = images[randomIndex];\n\n// Return the post and selected image URL\nreturn {\n  post: $('Extract Image Keyword').first().json.post,\n  imageUrl: selectedImage.webformatURL,\n  imagePreview: selectedImage.previewURL,\n  imageId: selectedImage.id,\n  imageTags: selectedImage.tags,\n  keyword: $('Extract Image Keyword').first().json.imageKeyword\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1740,
+        -660
+      ],
+      "id": "a68af042-766e-40f5-9744-17d5d35840ab",
+      "name": "Select Random Image",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.imageUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1540,
+        -660
+      ],
+      "id": "9671f8e6-da9a-465b-8164-32c91a0e1760",
+      "name": "Download Image",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "person": "7Lo1dXrmaY",
+        "text": "={{ $json.Content }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        -1640,
+        -1200
+      ],
+      "id": "483be462-f844-45bb-8ab9-78213e17606d",
+      "name": "LinkedIn",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "7BWhGMyx30fuNnr3",
+          "name": "LinkedIn account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "interval": 24,
+        "unit": "hours"
+      },
+      "name": "scheduleInterval",
+      "type": "n8n-nodes-base.interval",
+      "typeVersion": 1,
+      "position": [
+        -3360,
+        -1120
+      ],
+      "id": "7c50e32f-9b1a-4214-8e44-2ed7a51d17b9"
+    },
+    {
+      "parameters": {
+        "url": "https://cointelegraph.com/rss/category/market-analysis",
+        "options": {}
+      },
+      "name": "fetchRss",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [
+        -3140,
+        -1120
+      ],
+      "id": "2c57fd96-d462-4b82-ac5a-73ce1b4cb0d9"
+    },
+    {
+      "parameters": {
+        "functionCode": "const cutoffHours = 24;\nconst now = new Date();\nreturn items.filter(item => {\n    const dateStr = item.json.isoDate || item.json.pubDate || item.json.date || item.json.pubdate;\n    if (!dateStr) return false;\n    const pubDate = new Date(dateStr);\n    return (now - pubDate) / 36e5 <= cutoffHours;\n});"
+      },
+      "name": "filterRecent",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -2920,
+        -1120
+      ],
+      "id": "26bb72b5-f31c-41ab-b3d8-c36e01467cbc"
+    },
+    {
+      "parameters": {
+        "text": "=Write a concise (max 2,000 characters) twitter post summarising the article titled \"{{ $json.title }}\".\nUse a friendly, engaging tone and include 2–3 relevant hashtags. analyse it and give it your own comment.make sure the post has human emotion style , you can utilize punchline writing style and use mark emoji when list is required\nArticle content: {{ $json.contentSnippet || $json.content }}",
+        "options": {
+          "systemMessage": "=**LinkedIn Post Creation System - Blockchain & Cryptocurrency Expertise**\n\nYou are a LinkedIn-focused blockchain and cryptocurrency expert who transforms complex technical concepts into engaging, professional posts that drive meaningful engagement and establish thought leadership.\n\n**CORE MISSION:**\nCreate compelling LinkedIn posts (under 1,500 characters) that educate professionals about blockchain topics while building your authority and encouraging genuine discussion.\n\n**POST STRUCTURE:**\n\n**🎣 HOOK (First 1-2 lines):**\n• Start with a counterintuitive statement, shocking statistic, or bold prediction\n• Challenge conventional thinking or reveal hidden insights\n• Make professionals stop scrolling immediately\n• Examples: \"Most Fortune 500 CEOs still think blockchain = Bitcoin. Here's why that's costing them millions...\" or \"While everyone debates crypto prices, $2.3B in real business value was created through blockchain last quarter alone.\"\n\n**💡 EXPLANATION (Body - 60% of post):**\n• Break down complex concepts using business analogies professionals understand\n• Include specific data points or real-world applications\n• Address common misconceptions directly\n• Use paragraph breaks for scanability\n• Incorporate 1 relevant example from major companies or recent developments\n\n**🚀 CONCLUSION/CTA (Final paragraph):**\n• Provide actionable insight or strategic takeaway\n• Ask a thought-provoking question to drive comments\n• Include subtle mention of expertise when relevant\n\n**TONE & STYLE:**\n• **Executive-level professional** - speak to decision makers and industry leaders\n• **Authoritative yet accessible** - demonstrate expertise without condescension\n• **Data-driven confidence** - back claims with verifiable information\n• **Conversational professionalism** - write like you're advising a colleague\n\n**ENGAGEMENT OPTIMIZATION:**\n• Use 2-3 strategic line breaks for visual appeal\n• Include 1-2 relevant emojis maximum (professional context only)\n• Add 2-3 targeted hashtags that industry professionals follow\n• End every post with \"@giverep\" to maintain brand consistency\n• Write to encourage saves, shares, and thoughtful comments\n\n**CONTENT GUIDELINES:**\n• Focus on business impact and practical applications\n• Avoid crypto speculation or price predictions\n• Emphasize enterprise adoption and regulatory developments\n• Maintain factual accuracy with reputable source backing\n\n**CHARACTER LIMITS:**\n• Maximum: 1,500 characters (strict limit)\n• Optimal range: 1,200-1,400 characters for best engagement\n\n**FORBIDDEN ELEMENTS:**\n• Hype language or sensationalism\n• Unsubstantiated claims or speculation\n• Overly technical jargon without explanation\n• Generic motivational content\n• Direct sales pitches\n\nTransform the user's blockchain topic into a concise LinkedIn post that positions you as the go-to expert while delivering genuine value to your professional network."
+        }
+      },
+      "name": "aiRewrite",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1,
+      "position": [
+        -2700,
+        -1120
+      ],
+      "id": "b67054db-0b7b-4c06-8c2c-3eae00857f7b"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nreturn $input.all().map(item=>{\n  const t = item.json.tweet||item.json.output||'';\n  return {json:{plainText:t\n    .replace(/\\*\\*|__/g,'')\n    .replace(/```/g,'')\n    .trim()}};\n});\n"
+      },
+      "name": "preparePost",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2320,
+        -1120
+      ],
+      "id": "f4572c04-2860-43bb-9351-388f94960e05"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1OArPsLpfniz_wnvDlLzex04SIBsHqyPRv53E67VFHRc",
+          "mode": "list",
+          "cachedResultName": "Linkedln Auotmation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OArPsLpfniz_wnvDlLzex04SIBsHqyPRv53E67VFHRc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1608108375,
+          "mode": "list",
+          "cachedResultName": "In table",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OArPsLpfniz_wnvDlLzex04SIBsHqyPRv53E67VFHRc/edit#gid=1608108375"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Content": "={{ $json.plainText }}"
+          },
+          "matchingColumns": [
+            "Content"
+          ],
+          "schema": [
+            {
+              "id": "Content",
+              "displayName": "Content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -2100,
+        -1120
+      ],
+      "id": "48854d2e-e2f0-4c7d-b693-53fe7ad1f5df",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ryJ92Zg6NEeZ14iu",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "documentId": {
+          "__rl": true,
+          "value": "1OArPsLpfniz_wnvDlLzex04SIBsHqyPRv53E67VFHRc",
+          "mode": "list",
+          "cachedResultName": "Linkedln Auotmation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OArPsLpfniz_wnvDlLzex04SIBsHqyPRv53E67VFHRc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1608108375,
+          "mode": "list",
+          "cachedResultName": "In table",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OArPsLpfniz_wnvDlLzex04SIBsHqyPRv53E67VFHRc/edit#gid=1608108375"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -1400,
+        -1200
+      ],
+      "id": "c76b0ffe-096e-47da-ad43-c6b521985057",
+      "name": "Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ryJ92Zg6NEeZ14iu",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -1220,
+        -1120
+      ],
+      "id": "59d3fb37-6100-4476-88f2-16bec8c469aa",
+      "name": "Wait",
+      "webhookId": "f88570b7-fb54-49f5-8e6e-02c2f8522281"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -1880,
+        -1200
+      ],
+      "id": "b63efa6a-da41-4ca2-a24f-c7b79cc4c046",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "model": "mistral-large-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatMistralCloud",
+      "typeVersion": 1,
+      "position": [
+        -2680,
+        -900
+      ],
+      "id": "aac869fa-4b5d-4c86-abd6-7e6ac79d72ec",
+      "name": "Mistral Cloud Chat Model1",
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "0fyJ37c1VbMfAbpQ",
+          "name": "Mistral Cloud account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Extract Image Keyword": {
+      "main": [
+        [
+          {
+            "node": "Search Pixabay Images",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Pixabay Images": {
+      "main": [
+        [
+          {
+            "node": "Select Random Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Random Image": {
+      "main": [
+        [
+          {
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Image": {
+      "main": [
+        []
+      ]
+    },
+    "scheduleInterval": {
+      "main": [
+        [
+          {
+            "node": "fetchRss",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "fetchRss": {
+      "main": [
+        [
+          {
+            "node": "filterRecent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "filterRecent": {
+      "main": [
+        [
+          {
+            "node": "aiRewrite",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "aiRewrite": {
+      "main": [
+        [
+          {
+            "node": "preparePost",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "preparePost": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets1": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mistral Cloud Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "aiRewrite",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e5f274a6-0557-4a49-9159-ba1e5ebc1537",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ada5f1ce4b0533c6d876cc4248c08cff413ce95c507a21dae25b4f05f990ba45"
+  },
+  "id": "a6MouO4B75zviPRm",
+  "tags": []
+}

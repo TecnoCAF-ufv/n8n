@@ -1,0 +1,571 @@
+{
+  "name": "Motivation Short",
+  "nodes": [
+    {
+      "parameters": {
+        "fileSelector": "=./{{ $('Generating FIle Name1').item.json['File Name'] }}.mp4",
+        "options": {
+          "dataPropertyName": "data"
+        }
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        400,
+        100
+      ],
+      "id": "cca23ee0-d389-4560-999c-de55d5db0b94",
+      "name": "Read/Write Files from Disk1"
+    },
+    {
+      "parameters": {
+        "content": "## Create Link And Get The Video Content ",
+        "height": 300,
+        "width": 1020,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "0e15c6ec-63f9-478c-9c90-7c71bdfed47f",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "databaseId": 170,
+        "tableId": 684,
+        "returnAll": true,
+        "additionalOptions": {}
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        -1160,
+        640
+      ],
+      "id": "c4bcaf64-93d8-4978-b501-175ee78c2ad3",
+      "name": "Get All Video",
+      "credentials": {
+        "baserowApi": {
+          "id": "G1X8E7iCnckKCQbp",
+          "name": "Baserow account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "databaseId": 170,
+        "tableId": 684,
+        "returnAll": true,
+        "additionalOptions": {}
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        -1160,
+        820
+      ],
+      "id": "88c90fab-98ba-4899-a9f2-7efd86f5eea8",
+      "name": "Get All Music",
+      "credentials": {
+        "baserowApi": {
+          "id": "G1X8E7iCnckKCQbp",
+          "name": "Baserow account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "Bg Videos"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -840,
+        740
+      ],
+      "id": "dfe9ffab-50c8-49c1-a7f1-5c4917df995a",
+      "name": "Aggregate Videos"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "Bg Music"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -820,
+        920
+      ],
+      "id": "82c41070-a575-4640-8da5-65646fb56569",
+      "name": "Aggregate Musics"
+    },
+    {
+      "parameters": {
+        "databaseId": 170,
+        "tableId": 685,
+        "returnAll": true,
+        "additionalOptions": {
+          "filters": {
+            "fields": [
+              {
+                "field": 6640,
+                "operator": "empty"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        -1140,
+        960
+      ],
+      "id": "40d0aa7d-5be2-478b-8431-cd9953b64fed",
+      "name": "Get Video Qoutes",
+      "credentials": {
+        "baserowApi": {
+          "id": "G1X8E7iCnckKCQbp",
+          "name": "Baserow account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        -1080,
+        1120
+      ],
+      "id": "719055e9-e8f3-4a4d-a683-312e32dc1b2f",
+      "name": "Limit To 1 QOute1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const fontColor = \"white\";\nconst fontFile = \"Georgia_Bold.ttf\";\nconst fontSize = 65;\nconst lineHeightMultiplier = 1.1;\nconst videoWidth = 1080;\nconst outlineThickness = 10;\n\nconst avgCharWidth = fontSize * 0.6;\nconst maxCharsPerLine = Math.floor(videoWidth / avgCharWidth);\n\nconst words = $('Get Video Qoutes').first().json['Video Transcript'].split(\" \");\n\nconst lines = [];\nlet currentLine = \"\";\nlet currentCharCount = 0;\n\nwords.forEach(word => {\n    const wordLength = word.length;\n    const potentialLength = currentCharCount + (currentLine ? 1 : 0) + wordLength;\n\n    if (potentialLength <= maxCharsPerLine) {\n        currentLine += `${currentLine ? \" \" : \"\"}${word}`;\n        currentCharCount = potentialLength;\n    } else {\n        if (currentLine) lines.push(currentLine);\n        currentLine = word;\n        currentCharCount = wordLength;\n    }\n});\n\nif (currentLine) lines.push(currentLine);\n\nconst totalHeight = lines.length * fontSize * lineHeightMultiplier;\nconst lineHeight = fontSize * lineHeightMultiplier;\nconst startY = 960 - (totalHeight / 2);\n\nconst drawText = lines.map((line, index) => {\n    const y = startY + (index * lineHeight);\n    const cleanLine = line.replace(/['\"]/g, '').replace(/:/g, '\\\\:');\n    return `drawtext=text='${cleanLine}':fontsize=${fontSize}:fontcolor=${fontColor}:x=(w-tw)/2:y=${y}:fontfile='${fontFile}':borderw=${outlineThickness}:bordercolor=black`;\n}).join(\",\");\n\nreturn {\n    json: {\n        drawText\n    }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        120,
+        740
+      ],
+      "id": "c7fdac10-3035-4708-8760-a10c8ed5b59c",
+      "name": "Generate text overlay for video3"
+    },
+    {
+      "parameters": {
+        "executeOnce": false,
+        "command": "=ffmpeg \\\n  -i \"{{ $('Path Generator').item.json.video_path }}\" \\\n  -i \"{{ $('Path Generator').item.json.music_path }}\" \\\n  -i \"{{ $('Upload To Baserow').item.json.url }}\" \\\n  -filter_complex \"\\\n    [0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920[v0]; \\\n    color=black@0.5:size=1080x1920:d=10[overlay]; \\\n    [v0][overlay]overlay=format=auto[bgvid]; \\\n    [bgvid]{{ $('Generate text overlay for video3').item.json.drawText }}[outv]; \\\n    [1:a]volume=0.5[a1]; \\\n    [2:a]volume=2.0[a2]; \\\n    [a1][a2]amix=inputs=2:duration=longest[aout]\\\n  \" \\\n  -map \"[outv]\" \\\n  -map \"[aout]\" \\\n  -t 15 \\\n  -aspect 9:16 \\\n  -c:v libx264 \\\n  -c:a aac \\\n  -shortest \\\n  \"{{ $('Generating FIle Name1').item.json['File Name'] }}.mp4\" \\\n  -y\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        140,
+        1000
+      ],
+      "id": "6035865c-b4cc-46a5-a1c2-6d1c3789f9a4",
+      "name": "Execute Command2",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3b2db716-21cd-44d2-8a18-853a5e7ef6f7",
+              "name": "File Name",
+              "value": "={{ $('Get Video Qoutes').item.json['Video Title'].split(/\\s+/).slice(0,3).join('_') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -160,
+        660
+      ],
+      "id": "d7a87f51-b297-4925-be96-db3b930686b7",
+      "name": "Generating FIle Name1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fe6cf0e8-cabb-4c82-86a8-0cf36c42f7e4",
+              "name": "music_path",
+              "value": "={{ $('Aggregate Musics').item.json['Bg Music'][Math.floor(Math.random() * $('Aggregate Musics').item.json['Bg Music'].length)] }}",
+              "type": "string"
+            },
+            {
+              "id": "433b2200-a3f2-487b-9de9-bb43600e37f2",
+              "name": "video_path",
+              "value": "={{ $('Aggregate Videos').item.json['Bg Videos'][Math.floor(Math.random() * $('Aggregate Videos').item.json['Bg Videos'].length)] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {
+          "dotNotation": true
+        }
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -420,
+        1300
+      ],
+      "id": "f4dfc87d-a6c9-4a6d-933c-f954400fb7d0",
+      "name": "Pick Video & Music In Random1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Grab the first item’s JSON\nconst data = $input.first().json;\n\nlet videoUrl = null;\nlet musicUrl = null;\n\ntry {\n  const videoItems = Array.isArray(data.video_path) \n    ? data.video_path \n    : JSON.parse(data.video_path || '[]');\n  if (videoItems.length > 0 && videoItems[0].url) {\n    videoUrl = videoItems[0].url;\n  }\n} catch (e) {\n  // parsing failed or no video_path\n  console.warn('Video path parsing error:', e);\n}\n\ntry {\n  const musicItems = Array.isArray(data.music_path) \n    ? data.music_path \n    : JSON.parse(data.music_path || '[]');\n  if (musicItems.length > 0 && musicItems[0].url) {\n    musicUrl = musicItems[0].url;\n  }\n} catch (e) {\n  // parsing failed or no music_path\n  console.warn('Music path parsing error:', e);\n}\n\nreturn [{\n  json: {\n    video_path: videoUrl,\n    music_path: musicUrl\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -140,
+        980
+      ],
+      "id": "219ccfe3-448b-48a8-b22a-09e4c1ccdb89",
+      "name": "Path Generator"
+    },
+    {
+      "parameters": {
+        "content": "## STARTER",
+        "height": 360,
+        "width": 600,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2120,
+        680
+      ],
+      "typeVersion": 1,
+      "id": "19f42463-9350-409a-829a-049e488941f4",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## GET CONTENT",
+        "height": 1060,
+        "width": 760,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1260,
+        540
+      ],
+      "typeVersion": 1,
+      "id": "e487f9e9-5d70-4271-a4a8-c407b3a22457",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## The Brain\n**Create path link for Video**\n**Create Video names **\n**Create Text Overlay**\n",
+        "height": 1140,
+        "width": 800,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -340,
+        460
+      ],
+      "typeVersion": 1,
+      "id": "270f783f-a65a-4808-896e-2f7fb5bba059",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1940,
+        800
+      ],
+      "id": "1fc6d812-63e3-4a29-a440-9f40392f6e8a",
+      "name": "Schedule Trigger1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.deepgram.com/v1/speak",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "aura-2-zeus-en"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Token cc492f6dd37b2392f07"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/plain",
+        "body": "={{ $json['Video Transcript'] }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "audio.mp3"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -920,
+        1300
+      ],
+      "id": "b21e40cc-1636-4269-bdd8-6ac69166a9e1",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://5.189.146.143:85/api/user-files/upload-file/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "audio.mp3"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -680,
+        1340
+      ],
+      "id": "1721cbad-c76f-4e02-bb3d-e78f7f3216a4",
+      "name": "Upload To Baserow",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vtZGf90rg6wqes4Z",
+          "name": "baserow"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get All Video": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Music": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Musics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Videos": {
+      "main": [
+        [
+          {
+            "node": "Get All Music",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Musics": {
+      "main": [
+        [
+          {
+            "node": "Get Video Qoutes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Video Qoutes": {
+      "main": [
+        [
+          {
+            "node": "Limit To 1 QOute1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit To 1 QOute1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate text overlay for video3": {
+      "main": [
+        [
+          {
+            "node": "Execute Command2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Command2": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generating FIle Name1": {
+      "main": [
+        [
+          {
+            "node": "Generate text overlay for video3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Video & Music In Random1": {
+      "main": [
+        [
+          {
+            "node": "Path Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Path Generator": {
+      "main": [
+        [
+          {
+            "node": "Generating FIle Name1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Get All Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Upload To Baserow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload To Baserow": {
+      "main": [
+        [
+          {
+            "node": "Pick Video & Music In Random1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3ac1c655-ee64-4630-bb83-aac33f417014",
+  "meta": {
+    "instanceId": "9f31cd3ea80b24a98f21bf25ed4e6650083354deb14a05ddf076ba7e06f297ef"
+  },
+  "id": "fDmehGbTsogDO3lx",
+  "tags": []
+}

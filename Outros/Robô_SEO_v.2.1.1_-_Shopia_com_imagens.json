@@ -1,0 +1,2339 @@
+{
+  "name": "Robô de SEO v.2.1.1 - Shopia + Imagens Subtítulos",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "9ff5625a-56bd-4cdd-b6fc-aff8bbdd0977",
+      "name": "Executar",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        4560,
+        1460
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"Planilha ID\"] }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"Planilha Aba\"] }}",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "OK",
+            "Link": "={{ $node['Wordpress - Publicar Post'].json[\"link\"] }}",
+            "Título": "={{ $('Post').item.json[\"title\"] }}",
+            "Palavra Chave Foco": "={{ $node['Post'].json[\"palavraChaveFoco\"] }}"
+          },
+          "matchingColumns": [
+            "Palavra Chave Foco"
+          ],
+          "schema": [
+            {
+              "id": "Data",
+              "displayName": "Data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Hora",
+              "displayName": "Hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Palavra Chave Foco",
+              "displayName": "Palavra Chave Foco",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Título",
+              "displayName": "Título",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ID da Categoria",
+              "displayName": "ID da Categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Categoria",
+              "displayName": "Categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Imagem",
+              "displayName": "Imagem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Link",
+              "displayName": "Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dbdeaf7b-d0e8-4f19-9c79-8afd8dbe01a6",
+      "name": "Google Sheets - Atualizar",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        9340,
+        1760
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eDOsaOVJTCZ2s4fW",
+          "name": "Google Sheets - Maicon Ramos"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "title": "={{ $('Post').item.json[\"title\"].replaceAll(\"\\\\n\",\"\").replaceAll(\"\\\\n\\\\n\",\"\").replaceAll(\"\\\\n\\\\n\\\\n\",\"\").replaceAll(\"\\\\\\n\",\"\").replaceAll(\"\\\\\\n\\\\n\",\"\").replaceAll('\"','').replaceAll(\"\\n\",\"\") }}",
+        "additionalFields": {
+          "content": "={{ $('Post').item.json[\"conteudo_total\"].replaceAll(\"\\\\n\",\"\").replaceAll(\"\\\\n\\\\n\",\"\").replaceAll(\"\\\\n\\\\n\\\\n\",\"\").replaceAll(\"\\\\\\n\",\"\").replaceAll(\"\\\\\\n\\\\n\",\"\")}}",
+          "slug": "={{ $('Post').item.json[\"palavraChaveFoco\"].replaceAll(\" \",\"-\").toLowerCase().normalize('NFD').replace(/\\p{Mn}/gu, \"\") }}",
+          "status": "future",
+          "categories": "={{ $('Post').item.json[\"categoria\"] }}"
+        }
+      },
+      "id": "e439beb3-1f0f-47f7-9586-dac6ff92dc15",
+      "name": "Wordpress - Publicar Post",
+      "type": "n8n-nodes-base.wordpress",
+      "typeVersion": 1,
+      "position": [
+        7040,
+        1500
+      ],
+      "credentials": {
+        "wordpressApi": {
+          "id": "npmUiMzPMxt0cpaQ",
+          "name": "Wordpress Glossário"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node['variaveis'].json[\"URL do Site\"] }}/wp-json/wp/v2/posts/{{ $node['Wordpress - Publicar Post'].json[\"id\"] }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wordpressApi",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "featured_media",
+              "value": "={{ $node['Salvar imagem em mídia'].json[\"id\"] }}"
+            },
+            {
+              "name": "date",
+              "value": "={{$node['Post'].json[\"Data\"].split('/').reverse().join('-') + \"T\" + ((parseInt($node['Post'].json[\"Hora\"].split(\":\")[0], 10) + 3) % 24).toString().padStart(2, '0') + \":\" + ($node['Post'].json[\"Hora\"].split(\":\")[1]).toString().padStart(2, '0') + \":00.000Z\"}}"
+            },
+            {
+              "name": "excerpt",
+              "value": "={{ $node['Post'].json[\"descricao\"] }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "id": "ffa78b3d-4e4c-4f69-94ac-257a7700f39e",
+      "name": "Atualizar Post com a imagem e data",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        8226,
+        1498
+      ],
+      "credentials": {
+        "wordpressApi": {
+          "id": "npmUiMzPMxt0cpaQ",
+          "name": "Wordpress Glossário"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $('Post').item.json[\"Data\"] }}{{ $('Post').item.json[\"Hora\"] }}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "id": "a34a7d5e-b897-41ba-ade8-1f6ffea66f1b",
+      "name": "Tem data de agendamento?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        8000,
+        1720
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node['variaveis'].json[\"URL do Site\"] }}/wp-json/wp/v2/posts/{{ $node['Wordpress - Publicar Post'].json[\"id\"] }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wordpressApi",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "featured_media",
+              "value": "={{ $node['Salvar imagem em mídia'].json[\"id\"] }}"
+            },
+            {
+              "name": "excerpt",
+              "value": "={{ $node['Post'].json[\"descricao\"] }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "id": "89690063-388d-4791-ae92-133bd137cee1",
+      "name": "Atualizar Post com a imagem",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        8226,
+        1738
+      ],
+      "credentials": {
+        "wordpressApi": {
+          "id": "npmUiMzPMxt0cpaQ",
+          "name": "Wordpress Glossário"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Agendamento",
+        "height": 489.52304609218413,
+        "width": 455.0861723446889
+      },
+      "id": "3b1233f3-7877-41c0-9df5-fed0758bd79e",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        7940,
+        1420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Rank Math",
+        "height": 484.1058535920007,
+        "width": 644.2260521042078
+      },
+      "id": "a60d723f-87a8-4e43-b3f4-4bf56c6bdff2",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        8466,
+        1418
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## TROQUE OS DADOS",
+        "height": 248.94589178356696,
+        "width": 268.1715430861723
+      },
+      "id": "4be20f03-dc83-47a0-bfb9-f2c7133fb466",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4720,
+        1380
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "table": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"Banco de dados Prefixo das tabelas\"] }}postmeta",
+          "mode": "name"
+        },
+        "dataMode": "defineBelow",
+        "columnToMatchOn": "=meta_id",
+        "valueToMatchOn": "={{ $node['Rank Math - Buscar Descrição'].json[\"meta_id\"] }}",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "=meta_key",
+              "value": "rank_math_description"
+            },
+            {
+              "column": "=meta_value",
+              "value": "={{ $node['Post'].json[\"descricao\"] }}"
+            },
+            {
+              "column": "=post_id",
+              "value": "={{ $node['Wordpress - Publicar Post'].json[\"id\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "240cbf0b-75b7-4267-a277-7da765e11f2d",
+      "name": "Rank Math - Atualizar Descrição",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.1,
+      "position": [
+        8926,
+        1718
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "nnArKs8pWj57oDYu",
+          "name": "Banco Glossario"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "table": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"Banco de dados Prefixo das tabelas\"] }}postmeta",
+          "mode": "name"
+        },
+        "where": {
+          "values": [
+            {
+              "column": "=post_id",
+              "value": "={{ $node['Wordpress - Publicar Post'].json[\"id\"] }}"
+            },
+            {
+              "column": "=meta_key",
+              "value": "rank_math_focus_keyword"
+            }
+          ]
+        },
+        "options": {
+          "detailedOutput": false
+        }
+      },
+      "id": "ebf93784-4dd8-4b70-9e43-cecdfd855cb2",
+      "name": "Rank Math - Buscar Palavra Chave",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.1,
+      "position": [
+        8546,
+        1498
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "nnArKs8pWj57oDYu",
+          "name": "Banco Glossario"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "table": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"Banco de dados Prefixo das tabelas\"] }}postmeta",
+          "mode": "name"
+        },
+        "dataMode": "defineBelow",
+        "columnToMatchOn": "=meta_id",
+        "valueToMatchOn": "={{ $json.meta_id }}",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "=meta_value",
+              "value": "={{ $node['Post'].json[\"palavraChaveFoco\"] }}"
+            },
+            {
+              "column": "=meta_key",
+              "value": "rank_math_focus_keyword"
+            },
+            {
+              "column": "=post_id",
+              "value": "={{ $node['Wordpress - Publicar Post'].json[\"id\"] }}"
+            }
+          ]
+        },
+        "options": {
+          "detailedOutput": false
+        }
+      },
+      "id": "bfeb49ae-8556-4523-aa24-f96b384f9810",
+      "name": "Rank Math - Atualizar Palavra Chave",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.1,
+      "position": [
+        8720,
+        1500
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "nnArKs8pWj57oDYu",
+          "name": "Banco Glossario"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "table": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"Banco de dados Prefixo das tabelas\"] }}postmeta",
+          "mode": "name"
+        },
+        "where": {
+          "values": [
+            {
+              "column": "=post_id",
+              "value": "={{ $node['Wordpress - Publicar Post'].json[\"id\"] }}"
+            },
+            {
+              "column": "=meta_key",
+              "value": "=rank_math_title"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bf03d74b-8c15-4b5c-8de2-9d3dce00f4d3",
+      "name": "Rank Math - Buscar título",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.1,
+      "position": [
+        8926,
+        1498
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "nnArKs8pWj57oDYu",
+          "name": "Banco Glossario"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "table": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"Banco de dados Prefixo das tabelas\"] }}postmeta",
+          "mode": "name"
+        },
+        "dataMode": "defineBelow",
+        "columnToMatchOn": "=meta_id",
+        "valueToMatchOn": "={{ $node['Rank Math - Buscar título'].json[\"meta_id\"] }}",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "=meta_key",
+              "value": "rank_math_title"
+            },
+            {
+              "column": "=meta_value",
+              "value": "={{ $node['Post'].json[\"title\"] }}"
+            },
+            {
+              "column": "=post_id",
+              "value": "={{ $node['Wordpress - Publicar Post'].json[\"id\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c0ebbad6-5fb1-4fe6-a355-4c761f7dfe1d",
+      "name": "Rank Math - Atualizar título",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.1,
+      "position": [
+        8546,
+        1718
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "nnArKs8pWj57oDYu",
+          "name": "Banco Glossario"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "table": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"Banco de dados Prefixo das tabelas\"] }}postmeta",
+          "mode": "name"
+        },
+        "where": {
+          "values": [
+            {
+              "column": "=post_id",
+              "value": "={{ $node['Wordpress - Publicar Post'].json[\"id\"] }}"
+            },
+            {
+              "column": "=meta_key",
+              "value": "rank_math_description"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "353a9050-8533-4086-b598-363c98723d8a",
+      "name": "Rank Math - Buscar Descrição",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.1,
+      "position": [
+        8726,
+        1718
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "nnArKs8pWj57oDYu",
+          "name": "Banco Glossario"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node['variaveis'].json[\"URL do Site\"] }}/wp-json/wp/v2/media/",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wordpressApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "cache-control",
+              "value": "no-cache"
+            },
+            {
+              "name": "content-disposition",
+              "value": "=attachment; filename={{ $('Post').item.json[\"palavraChaveFoco\"].replaceAll(\" \",\"-\").toLowerCase().normalize('NFD').replace(/\\p{Mn}/gu, \"\").replaceAll(\".\",\"\").replaceAll(\",\",\"\").slice(0, 100) }}.{{ $binary.data.fileExtension }};"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "id": "7ffe6895-b64c-43d0-88d9-0194777f3e86",
+      "name": "Salvar imagem em mídia",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        7500,
+        1720
+      ],
+      "credentials": {
+        "wordpressApi": {
+          "id": "npmUiMzPMxt0cpaQ",
+          "name": "Wordpress Glossário"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.tinify.com/shrink",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "authorization",
+              "value": "={{ $node['variaveis'].json[\"TinyPNG API KEY\"] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "id": "3cbe2ee6-95da-402a-8d61-024d4a612d43",
+      "name": "Comprimir imagem",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        7700,
+        1500
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Comprimir imagem').item.json[\"output\"][\"url\"] }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "authorization",
+              "value": "={{ $node['variaveis'].json[\"TinyPNG API KEY\"] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"convert\":{\"type\":\"image/webp\"}}",
+        "options": {}
+      },
+      "id": "e55852e8-8aed-4705-99ed-2c680695427f",
+      "name": "Converter para WebP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        7280,
+        1720
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Imagens",
+        "height": 458.3812461750904,
+        "width": 677.6669731803795
+      },
+      "id": "60bdfa2e-9025-4b94-b742-365ae7941b18",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        7214,
+        1422
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node['variaveis'].json[\"URL do Site\"] }}/wp-json/wp/v2/media/{{ $('Salvar imagem em mídia').item.json[\"id\"] }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wordpressApi",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "alt_text",
+              "value": "={{ $('Post').item.json[\"palavraChaveFoco\"] }}"
+            },
+            {
+              "name": "title",
+              "value": "={{ $('Post').item.json[\"title\"] }}"
+            },
+            {
+              "name": "description",
+              "value": "={{ $('Post').item.json[\"palavraChaveFoco\"] }}"
+            },
+            {
+              "name": "caption",
+              "value": "={{ $('Post').item.json[\"palavraChaveFoco\"] }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "id": "62ea7781-31b9-479a-828b-069f25bc4960",
+      "name": "Atualizar Atributos da imagem",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        7720,
+        1720
+      ],
+      "credentials": {
+        "wordpressApi": {
+          "id": "npmUiMzPMxt0cpaQ",
+          "name": "Wordpress Glossário"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $node['variaveis'].json[\"Piwigo banco de imagem URL\"] }}?get_imagens={{ $('Post').item.json[\"Imagem\"].replace(\"tag:\",\"\") }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "c9923ee5-ac04-4781-89da-4326f27b9c5b",
+      "name": "Banco de imagem Piwigo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        7280,
+        1500
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Banco de imagem Piwigo').item.json[\"path\"] }}",
+        "options": {}
+      },
+      "id": "73396432-a594-4165-8463-782f44bccbff",
+      "name": "Piwigo - Baixar imagem",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        7480,
+        1500
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "id": "92e74afe-ecf0-44a1-9ad1-65c35f401bca",
+      "name": "A cada 30 min",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        4560,
+        1280
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "Planilha ID"
+            },
+            {
+              "name": "Planilha Aba"
+            },
+            {
+              "name": "URL do Site",
+              "value": "="
+            },
+            {
+              "name": "Banco de dados Prefixo das tabelas",
+              "value": "="
+            },
+            {
+              "name": "Pexels API Key"
+            },
+            {
+              "name": "TinyPNG API KEY",
+              "value": "="
+            },
+            {
+              "name": "Piwigo banco de imagem URL"
+            },
+            {
+              "name": "Shopia Token"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3205d7c9-0b41-4d84-bd92-7cd257e9808a",
+      "name": "variaveis",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        4800,
+        1460
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "table": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"Banco de dados Prefixo das tabelas\"] }}postmeta",
+          "mode": "name"
+        },
+        "dataMode": "defineBelow",
+        "columnToMatchOn": "=meta_id",
+        "valueToMatchOn": "={{ $node['Yoast SEO - Buscar título'].json[\"meta_id\"] }}",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "=meta_key",
+              "value": "_yoast_wpseo_title"
+            },
+            {
+              "column": "=meta_value",
+              "value": "={{ $node['Post'].json[\"title\"] }}"
+            },
+            {
+              "column": "=post_id",
+              "value": "={{ $node['Wordpress - Publicar Post'].json[\"id\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cbb48a57-cce6-4755-888b-415ea111ac7a",
+      "name": "Yoast SEO - Atualizar título",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.1,
+      "position": [
+        9106,
+        2018
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "nnArKs8pWj57oDYu",
+          "name": "Banco Glossario"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "table": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"Banco de dados Prefixo das tabelas\"] }}postmeta",
+          "mode": "name"
+        },
+        "where": {
+          "values": [
+            {
+              "column": "=post_id",
+              "value": "={{ $node['Wordpress - Publicar Post'].json[\"id\"] }}"
+            },
+            {
+              "column": "=meta_key",
+              "value": "=_yoast_wpseo_title"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c08c7d2b-762e-4e54-9223-d70dda17b5ce",
+      "name": "Yoast SEO - Buscar título",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.1,
+      "position": [
+        8926,
+        2018
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "nnArKs8pWj57oDYu",
+          "name": "Banco Glossario"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "table": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"Banco de dados Prefixo das tabelas\"] }}postmeta",
+          "mode": "name"
+        },
+        "where": {
+          "values": [
+            {
+              "column": "=post_id",
+              "value": "={{ $('Wordpress - Publicar Post').item.json[\"id\"] }}"
+            },
+            {
+              "column": "=meta_key",
+              "value": "_yoast_wpseo_focuskw"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "583f150f-0fc9-43ba-be3a-795cd64e8e81",
+      "name": "Yoast SEO - Buscar Palavra Chave",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.1,
+      "position": [
+        8546,
+        2018
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "nnArKs8pWj57oDYu",
+          "name": "Banco Glossario"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "table": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"Banco de dados Prefixo das tabelas\"] }}postmeta",
+          "mode": "name"
+        },
+        "dataMode": "defineBelow",
+        "columnToMatchOn": "=meta_id",
+        "valueToMatchOn": "={{ $json.meta_id }}",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "=meta_value",
+              "value": "={{ $node['Post'].json[\"palavraChaveFoco\"] }}"
+            },
+            {
+              "column": "=meta_key",
+              "value": "_yoast_wpseo_focuskw"
+            },
+            {
+              "column": "=post_id",
+              "value": "={{ $node['Wordpress - Publicar Post'].json[\"id\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "05678fec-5e77-47eb-8aff-acd7ccf9c7de",
+      "name": "Yoast SEO - Atualizar Palavra Chave",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.1,
+      "position": [
+        8726,
+        2018
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "nnArKs8pWj57oDYu",
+          "name": "Banco Glossario"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "table": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"Banco de dados Prefixo das tabelas\"] }}postmeta",
+          "mode": "name"
+        },
+        "dataMode": "defineBelow",
+        "columnToMatchOn": "=meta_id",
+        "valueToMatchOn": "={{ $('Yoast SEO - Buscar Descrição').item.json[\"meta_id\"] }}",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "=meta_key",
+              "value": "_yoast_wpseo_metadesc"
+            },
+            {
+              "column": "=meta_value",
+              "value": "={{ $node['Post'].json[\"descricao\"] }}"
+            },
+            {
+              "column": "=post_id",
+              "value": "={{ $node['Wordpress - Publicar Post'].json[\"id\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ea383bbd-5279-48a5-a1a2-62b4d5c24c04",
+      "name": "Yoast SEO - Atualizar Descrição",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.1,
+      "position": [
+        8726,
+        2238
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "nnArKs8pWj57oDYu",
+          "name": "Banco Glossario"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "table": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"Banco de dados Prefixo das tabelas\"] }}postmeta",
+          "mode": "name"
+        },
+        "where": {
+          "values": [
+            {
+              "column": "=post_id",
+              "value": "={{ $node['Wordpress - Publicar Post'].json[\"id\"] }}"
+            },
+            {
+              "column": "=meta_key",
+              "value": "_yoast_wpseo_metadesc"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d4f0779e-38a6-46dc-a1ed-0d2e67eb2253",
+      "name": "Yoast SEO - Buscar Descrição",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.1,
+      "position": [
+        8546,
+        2238
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "nnArKs8pWj57oDYu",
+          "name": "Banco Glossario"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "table": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"Banco de dados Prefixo das tabelas\"] }}yoast_indexable",
+          "mode": "name"
+        },
+        "where": {
+          "values": [
+            {
+              "column": "=object_id",
+              "value": "={{ $node['Wordpress - Publicar Post'].json[\"id\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bc7fa989-ed0b-46c5-96f8-675d48217ec1",
+      "name": "Yoast SEO - Buscar Metadados",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.1,
+      "position": [
+        8926,
+        2238
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "nnArKs8pWj57oDYu",
+          "name": "Banco Glossario"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "table": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"Banco de dados Prefixo das tabelas\"] }}yoast_indexable",
+          "mode": "name"
+        },
+        "dataMode": "defineBelow",
+        "columnToMatchOn": "=id",
+        "valueToMatchOn": "={{ $('Yoast SEO - Buscar Metadados').item.json[\"id\"] }}",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "=title",
+              "value": "={{ $node['Post'].json[\"title\"] }}"
+            },
+            {
+              "column": "=description",
+              "value": "={{ $node['Post'].json[\"descricao\"] }}"
+            },
+            {
+              "column": "=primary_focus_keyword",
+              "value": "={{ $node['Post'].json[\"palavraChaveFoco\"] }}"
+            },
+            {
+              "column": "=open_graph_image",
+              "value": "={{ $node['Salvar imagem em mídia'].json[\"source_url\"] }}"
+            },
+            {
+              "column": "=open_graph_title",
+              "value": "={{ $node['Post'].json[\"title\"] }}"
+            },
+            {
+              "column": "=open_graph_description",
+              "value": "={{ $node['Post'].json[\"descricao\"] }}"
+            },
+            {
+              "column": "=twitter_title",
+              "value": "={{ $node['Post'].json[\"title\"] }}"
+            },
+            {
+              "column": "=twitter_image",
+              "value": "={{ $node['Salvar imagem em mídia'].json[\"source_url\"] }}"
+            },
+            {
+              "column": "=twitter_description",
+              "value": "={{ $node['Post'].json[\"descricao\"] }}"
+            },
+            {
+              "column": "=object_type",
+              "value": "=post"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "49a28223-cae2-48dc-9a82-f811c3df3fd7",
+      "name": "Yoast SEO - Atualizar Metadados",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.1,
+      "position": [
+        9126,
+        2238
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "nnArKs8pWj57oDYu",
+          "name": "Banco Glossario"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Yoast SEO",
+        "height": 489.3579578004173,
+        "width": 818.9627254509015
+      },
+      "id": "6ecd119d-b627-41d0-b6b2-bea8235ecb11",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        8466,
+        1938
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('variaveis').item.json[\"Planilha ID\"] }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $('variaveis').item.json[\"Planilha Aba\"] }}",
+          "mode": "id"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "=Status"
+            }
+          ]
+        },
+        "options": {
+          "returnAllMatches": "returnFirstMatch"
+        }
+      },
+      "id": "59b1c211-266a-4e08-acce-ce8147b5ae34",
+      "name": "Google Sheets - Ler Palavras Chaves",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        5060,
+        1460
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eDOsaOVJTCZ2s4fW",
+          "name": "Google Sheets - Maicon Ramos"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Shopia",
+        "height": 897.2333304074866,
+        "width": 987.1981851789031
+      },
+      "id": "a6ae7d83-c8b5-4d82-a77b-0054c3265d0b",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5940,
+        1400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "var outlinePart = $node[\"Criar Outlines\"].json[\"response\"][\"generated_text\"].split(/\\\\n|\\n/).map(line => line.trim());\n\nconst filteredOutlinePart = outlinePart.filter(line => line !== '');\n\n// Obtenha os dados do Google Sheets uma vez e armazene-os em variáveis\nconst googleSheetsData = $node['Google Sheets - Ler Palavras Chaves'].json;\nconst palavraChaveFoco = googleSheetsData[\"Palavra Chave Foco\"];\nconst imagem = googleSheetsData[\"Imagem\"];\nconst categoria = googleSheetsData[\"ID da Categoria\"];\nconst data = googleSheetsData[\"Data\"];\nconst hora = googleSheetsData[\"Hora\"];\n\nlet titulo;\n\n// Verifique se o título foi preenchido na planilha, se não, use o título do nó Shopia SEO\nif (googleSheetsData[\"Título\"]) {\n  titulo = googleSheetsData[\"Título\"];\n} else {\n  // Certifique-se de que o nó Shopia - Título tenha sido executado antes de acessar seus dados\n  if ($node[\"Shopia - Título\"].json[\"response\"][\"generated_text\"]) {\n    titulo = $node[\"Shopia - Título\"].json[\"response\"][\"generated_text\"];\n  } else {\n    titulo = \"Título padrão em caso de não preenchimento\";\n  }\n}\n\nconst outline = filteredOutlinePart.map(linha => {\n  return {\n    outline: linha.replace(/^\\d+\\.\\s*/, '').replaceAll(';', '').replaceAll('\"', ''),\n    palavraChaveFoco: palavraChaveFoco,\n    imagem: imagem,\n    categoria: categoria,\n    titulo: titulo.replace(/\"/g, ''),\n    descricao: $node['Shopia - Descrição'].json[\"response\"][\"generated_text\"].replace(/\"/g, ''),\n    Data: data,\n    Hora: hora,\n    introducao: $node['Introdução'].json[\"response\"][\"generated_text\"],\n  }\n});\n\n\nreturn outline;"
+      },
+      "id": "95179c02-8ef0-4bd7-8049-6816f90803bd",
+      "name": "Separar Outline",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6400,
+        1460
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Piwigo imagem do subtítulo').item.json[\"path\"] }}",
+        "options": {}
+      },
+      "id": "ebb4367d-b2c8-4ae3-894a-19072ea6ae6b",
+      "name": "Piwigo - Baixar imagem subtitulo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        6380,
+        1860
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('variaveis').item.json[\"Piwigo banco de imagem URL\"] }}?get_imagens={{ $('Loop Section').item.json[\"imagem\"].replace(\"tag:\",\"\") }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "cb4d7423-cbd1-45bb-a8c2-677b011f0328",
+      "name": "Piwigo imagem do subtítulo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        6200,
+        1860
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('variaveis').item.json[\"URL do Site\"] }}/wp-json/wp/v2/media/",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wordpressApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "cache-control",
+              "value": "no-cache"
+            },
+            {
+              "name": "content-disposition",
+              "value": "=attachment; filename={{ $('Loop Section').item.json[\"outline\"].replaceAll(\" \",\"-\").toLowerCase().normalize('NFD').replace(/\\p{Mn}/gu, \"\").replaceAll(\".\",\"\").replaceAll(\",\",\"\").slice(0, 100) }}.{{ $binary.data.fileExtension }};"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "id": "8bc2c427-887f-495c-90c1-3a8b82b8866a",
+      "name": "Salvar imagem do subtitulo em mídia",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        6560,
+        2080
+      ],
+      "credentials": {
+        "wordpressApi": {
+          "id": "npmUiMzPMxt0cpaQ",
+          "name": "Wordpress Glossário"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {
+          "reset": false
+        }
+      },
+      "id": "2502f00b-1ce3-4844-b976-a8d2e24e101c",
+      "name": "Loop Section",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 2,
+      "position": [
+        6020,
+        1680
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $('Loop Section').context[\"currentRunIndex\"] % 2 === 0 }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "0d7af35b-0bc4-4674-b05f-bb30a434d799",
+      "name": "vai intercalar imagem?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        6040,
+        2020
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "palavraChaveFoco",
+              "value": "={{ $('Loop Section').item.json[\"palavraChaveFoco\"] }}"
+            },
+            {
+              "name": "title",
+              "value": "={{ $('Loop Section').item.json.titulo }}"
+            },
+            {
+              "name": "outline_titulo",
+              "value": "={{ $('Loop Section').item.json.outline }}"
+            },
+            {
+              "name": "outline_conteudo",
+              "value": "=<img src='{{ $('Salvar imagem do subtitulo em mídia').item.json[\"source_url\"] }}' alt='{{ $('Loop Section').item.json[\"outline\"] }}' title='{{ $('Loop Section').item.json[\"outline\"] }}' />\n{{ $('Criar conteúdo do outline').item.json[\"response\"][\"generated_text\"].replaceAll(\"\\\\n\",\"<br />\").replaceAll(\"\\\\n\\\\n\",\"<br /><br />\").replaceAll(\"\\\\n\\\\n\\\\n\",\"<br /><br /><br />\").replaceAll(\"\\\\\\n\",\"<br />\").replaceAll(\"\\\\\\n\\\\n\",\"<br /><br />\")}}"
+            },
+            {
+              "name": "descricao",
+              "value": "={{ $('Loop Section').item.json.descricao }}"
+            },
+            {
+              "name": "categoria",
+              "value": "={{ $('Loop Section').item.json.categoria }}"
+            },
+            {
+              "name": "Imagem",
+              "value": "={{ $('Loop Section').item.json[\"imagem\"]}}"
+            },
+            {
+              "name": "Data",
+              "value": "={{ $('Loop Section').item.json[\"Data\"]}}"
+            },
+            {
+              "name": "Hora",
+              "value": "={{ $('Loop Section').item.json[\"Hora\"]}}"
+            },
+            {
+              "name": "introducao",
+              "value": "={{ $('Loop Section').item.json[\"introducao\"]}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c1bd4f8a-ac31-4161-a52a-3859eb12c911",
+      "name": "Criar sessão do outline com imagem",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        6740,
+        2080
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "palavraChaveFoco",
+              "value": "={{ $('Loop Section').item.json[\"palavraChaveFoco\"] }}"
+            },
+            {
+              "name": "title",
+              "value": "={{ $('Loop Section').item.json.titulo }}"
+            },
+            {
+              "name": "outline_titulo",
+              "value": "={{ $('Loop Section').item.json.outline }}"
+            },
+            {
+              "name": "outline_conteudo",
+              "value": "={{ $('Criar conteúdo do outline').item.json[\"response\"][\"generated_text\"].replaceAll(\"\\\\n\",\"<br />\").replaceAll(\"\\\\n\\\\n\",\"<br /><br />\").replaceAll(\"\\\\n\\\\n\\\\n\",\"<br /><br /><br />\").replaceAll(\"\\\\\\n\",\"<br />\").replaceAll(\"\\\\\\n\\\\n\",\"<br /><br />\")}}"
+            },
+            {
+              "name": "descricao",
+              "value": "={{ $('Loop Section').item.json.descricao }}"
+            },
+            {
+              "name": "=categoria",
+              "value": "={{ $('Loop Section').item.json.categoria }}"
+            },
+            {
+              "name": "Imagem",
+              "value": "={{ $('Loop Section').item.json[\"imagem\"]}}"
+            },
+            {
+              "name": "Data",
+              "value": "={{ $('Loop Section').item.json[\"Data\"]}}"
+            },
+            {
+              "name": "Hora",
+              "value": "={{ $('Loop Section').item.json[\"Hora\"]}}"
+            },
+            {
+              "name": "introducao",
+              "value": "={{ $('Loop Section').item.json[\"introducao\"]}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e66ff994-0ec8-4901-92f5-9e50bfb2dff2",
+      "name": "Criar sessão do outline",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        6360,
+        2040
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Suponhamos que você tenha a matriz 'itens' com os itens originais\nconst itens = $('Loop Section').context[\"processedItems\"] ;\n  console.log(itens)\n\n// Crie um objeto vazio para armazenar a transformação\nconst transformados = {};\n\n// Itere sobre os itens originais para realizar a transformação\nfor (let i = 0; i < itens.length; i++) {\n  const { palavraChaveFoco, title, outline_titulo, outline_conteudo, descricao, categoria, Imagem, Data, Hora, introducao } = itens[i].json;\n\n  // Verifique se a chave para a palavra-chave de foco existe no objeto transformados\n  if (!transformados[palavraChaveFoco]) {\n    // Se não existir, crie-a com os valores iniciais\n    transformados[palavraChaveFoco] = {\n      palavraChaveFoco,\n      title,\n      descricao,\n      categoria,\n      Imagem,\n      Data,\n      Hora,\n      introducao,\n      conteudo_total: '',\n    };\n  }\n\n  // Adicione a introdução ao conteúdo total\n  if (i === 0) {\n    // Apenas na primeira iteração (a introdução é adicionada uma vez por post)\n    transformados[palavraChaveFoco].conteudo_total += introducao;\n  }\n\n  // Adicione o conteúdo do outline ao conteúdo total correspondente à palavra-chave de foco\n  let conteudoOutline = outline_conteudo.replaceAll('\\n\\n', '<br /><br />').replaceAll('\\n', '<br />').replaceAll('\\n\\n\\n', '<br /><br /><br />');\n  transformados[palavraChaveFoco].conteudo_total += `<h2>${outline_titulo}</h2>${conteudoOutline}`;\n}\n\n// Agora você tem um objeto 'transformados' com dados separados por palavra-chave de foco\nreturn Object.values(transformados);"
+      },
+      "id": "4eaf67f3-3d21-43b1-a0fd-fed490199e4c",
+      "name": "Post",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6680,
+        1500
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $('Google Sheets - Ler Palavras Chaves').item.json[\"Título\"] }}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "id": "ac69c1b8-cade-4c80-a09c-1c867ddad340",
+      "name": "Definiu o título?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        5280,
+        1460
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.tinify.com/shrink",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "authorization",
+              "value": "={{ $node['variaveis'].json[\"TinyPNG API KEY\"] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "id": "0ecff537-30de-4534-9727-afb379a4a491",
+      "name": "Comprimir imagem Subtitulo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        6580,
+        1860
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Comprimir imagem Subtitulo').item.json[\"output\"][\"url\"] }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "authorization",
+              "value": "={{ $node['variaveis'].json[\"TinyPNG API KEY\"] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"convert\":{\"type\":\"image/webp\"}}",
+        "options": {}
+      },
+      "id": "eefd6dfa-15d8-44c6-8492-ce5e6105459b",
+      "name": "Converter para WebP Subtitulo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        6760,
+        1860
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://app.shopia.ai/api/1.1/wf/generate_text_v2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $node['variaveis'].json[\"Shopia Token\"] }}"
+            },
+            {
+              "name": "writer",
+              "value": "write a... (make your own)"
+            },
+            {
+              "name": "input_1",
+              "value": "=Escreva uma breve introdução para este artigo. Seguindo algumas diretrizes como:\n1 - Utilize a palavra chave '{{ $node['Google Sheets - Ler Palavras Chaves'].json[\"Palavra Chave Foco\"] }}' no início do primeiro paragráfo\n2 - Faça quebra de linha em ponto final, exclamação e interrogação e utilize a tag </p> html\n3 - Não mencione o título no início\n4 - Utilize Highlight HTML como as tags p, strong, italico, lista, h3\n5 - Leve em consideração as seções futuras que serão criadas: {{ $node['Criar Outlines'].json[\"response\"][\"generated_text\"].replace(/\\d+\\.\\s/g, '').replaceAll(\"\\n\",\", \").split(/\\d+\\.\\s+/) }}\n6 - Escreva em português (brasileiro)\n7 - substitua a quebra de linha \\n\\n por <br><br>"
+            },
+            {
+              "name": "input_2",
+              "value": "=Palavra chave: {{ $node['Google Sheets - Ler Palavras Chaves'].json[\"Palavra Chave Foco\"] }}"
+            },
+            {
+              "name": "language",
+              "value": "pt_br"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "60877fb9-85a4-4aa6-925e-0486dbf9fe85",
+      "name": "Introdução",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        6220,
+        1460
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://app.shopia.ai/api/1.1/wf/generate_text_v2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $node['variaveis'].json[\"Shopia Token\"] }}"
+            },
+            {
+              "name": "writer",
+              "value": "write a... (make your own)"
+            },
+            {
+              "name": "input_1",
+              "value": "=Escreva uma lista com no mínimo 8 subtítulos envolventes para este artigo."
+            },
+            {
+              "name": "input_2",
+              "value": "={{ $node['Google Sheets - Ler Palavras Chaves'].json[\"Palavra Chave Foco\"] }}"
+            },
+            {
+              "name": "language",
+              "value": "pt_br"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fd5d9b4c-99a5-4ba8-b78d-e00445676369",
+      "name": "Criar Outlines",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        6020,
+        1460
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://app.shopia.ai/api/1.1/wf/generate_text_v2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $node['variaveis'].json[\"Shopia Token\"] }}"
+            },
+            {
+              "name": "writer",
+              "value": "write a... (make your own)"
+            },
+            {
+              "name": "input_1",
+              "value": "=Escreva uma seção para um artigo sobre o seguinte tópico em tom profissional. Seguindo algumas diretrizes como:\n1 - Escreva em português (brasileiro).\n2 - Utilize Highlight HTML como as tags p, strong, italico, lista, h3\n3 - Não crie o título \"{{ $('Loop Section').item.json[\"outline\"] }}\" no início\n4 - Faça quebra de linha em ponto final, exclamação e interrogação e utilize a tag </p> html\n5 - Leve em consideração as seções já criadas, para evitar gerar conteúdo duplicado: {{ $node['Criar Outlines'].json[\"response\"][\"generated_text\"].replace(/\\d+\\.\\s/g, '').replaceAll(\"\\n\",\", \").replace($('Loop Section').item.json[\"outline\"] + ' , ',\"\").split(/\\d+\\.\\s+/) }}\n6 - Leve em consideração a palavra chave de SEO: {{ $('Loop Section').item.json[\"palavraChaveFoco\"] }}"
+            },
+            {
+              "name": "input_2",
+              "value": "=Seção: {{ $('Loop Section').item.json[\"outline\"] }}"
+            },
+            {
+              "name": "language",
+              "value": "pt_br"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6eef90e5-e41d-4b20-9324-3d31e1f9a4cf",
+      "name": "Criar conteúdo do outline",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        6440,
+        1660
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "id": "50c1a276-6377-4c79-b6c8-21099aba6ac7",
+      "name": "aguarde 5s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [
+        6220,
+        1660
+      ],
+      "webhookId": "26e18b59-6f72-4b48-87ee-3dabf577f984"
+    },
+    {
+      "parameters": {
+        "content": "## SEO",
+        "height": 266.94902042036165,
+        "width": 421.9574041318235
+      },
+      "id": "074ab8eb-e874-4ebc-a18b-90b13adab0d2",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5480,
+        1400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://app.shopia.ai/api/1.1/wf/generate_text_v2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('variaveis').item.json[\"Shopia Token\"] }}"
+            },
+            {
+              "name": "writer",
+              "value": "write a... (make your own)"
+            },
+            {
+              "name": "input_1",
+              "value": "=Crie uma descrição de 15 palavras com a palavra chave fornecida no início da descrição"
+            },
+            {
+              "name": "language",
+              "value": "pt_br"
+            },
+            {
+              "name": "input_2",
+              "value": "=Palavra chave: {{ $('Google Sheets - Ler Palavras Chaves').item.json[\"Palavra Chave Foco\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0a116ed7-1378-4dc6-9eca-453faf316890",
+      "name": "Shopia - Descrição",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        5760,
+        1440
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://app.shopia.ai/api/1.1/wf/generate_text_v2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('variaveis').item.json[\"Shopia Token\"] }}"
+            },
+            {
+              "name": "writer",
+              "value": "write a... (make your own)"
+            },
+            {
+              "name": "input_1",
+              "value": "=Escreva um título para uma post de blog com palavra chave \"{{ $('Google Sheets - Ler Palavras Chaves').item.json[\"Palavra Chave Foco\"] }}\" no início e com tamanho entre 45 e 63 caracteres"
+            },
+            {
+              "name": "language",
+              "value": "pt_br"
+            },
+            {
+              "name": "input_2",
+              "value": "=Palavra chave: {{ $('Google Sheets - Ler Palavras Chaves').item.json[\"Palavra Chave Foco\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2cb2e52f-7dce-4fec-979b-dae3d3b53ad0",
+      "name": "Shopia - Título",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        5540,
+        1500
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Executar": {
+      "main": [
+        [
+          {
+            "node": "variaveis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wordpress - Publicar Post": {
+      "main": [
+        [
+          {
+            "node": "Banco de imagem Piwigo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem data de agendamento?": {
+      "main": [
+        [
+          {
+            "node": "Atualizar Post com a imagem e data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Atualizar Post com a imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rank Math - Buscar Palavra Chave": {
+      "main": [
+        [
+          {
+            "node": "Rank Math - Atualizar Palavra Chave",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rank Math - Atualizar Palavra Chave": {
+      "main": [
+        [
+          {
+            "node": "Rank Math - Buscar título",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rank Math - Buscar título": {
+      "main": [
+        [
+          {
+            "node": "Rank Math - Atualizar título",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rank Math - Atualizar título": {
+      "main": [
+        [
+          {
+            "node": "Rank Math - Buscar Descrição",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rank Math - Buscar Descrição": {
+      "main": [
+        [
+          {
+            "node": "Rank Math - Atualizar Descrição",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salvar imagem em mídia": {
+      "main": [
+        [
+          {
+            "node": "Atualizar Atributos da imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprimir imagem": {
+      "main": [
+        [
+          {
+            "node": "Converter para WebP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Converter para WebP": {
+      "main": [
+        [
+          {
+            "node": "Salvar imagem em mídia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar Atributos da imagem": {
+      "main": [
+        [
+          {
+            "node": "Tem data de agendamento?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Banco de imagem Piwigo": {
+      "main": [
+        [
+          {
+            "node": "Piwigo - Baixar imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Piwigo - Baixar imagem": {
+      "main": [
+        [
+          {
+            "node": "Comprimir imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "variaveis": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets - Ler Palavras Chaves",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yoast SEO - Atualizar título": {
+      "main": [
+        [
+          {
+            "node": "Yoast SEO - Buscar Descrição",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yoast SEO - Buscar título": {
+      "main": [
+        [
+          {
+            "node": "Yoast SEO - Atualizar título",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yoast SEO - Buscar Palavra Chave": {
+      "main": [
+        [
+          {
+            "node": "Yoast SEO - Atualizar Palavra Chave",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yoast SEO - Atualizar Palavra Chave": {
+      "main": [
+        [
+          {
+            "node": "Yoast SEO - Buscar título",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yoast SEO - Atualizar Descrição": {
+      "main": [
+        [
+          {
+            "node": "Yoast SEO - Buscar Metadados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yoast SEO - Buscar Descrição": {
+      "main": [
+        [
+          {
+            "node": "Yoast SEO - Atualizar Descrição",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yoast SEO - Buscar Metadados": {
+      "main": [
+        [
+          {
+            "node": "Yoast SEO - Atualizar Metadados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets - Ler Palavras Chaves": {
+      "main": [
+        [
+          {
+            "node": "Definiu o título?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar Outline": {
+      "main": [
+        [
+          {
+            "node": "Loop Section",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Piwigo - Baixar imagem subtitulo": {
+      "main": [
+        [
+          {
+            "node": "Comprimir imagem Subtitulo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Piwigo imagem do subtítulo": {
+      "main": [
+        [
+          {
+            "node": "Piwigo - Baixar imagem subtitulo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salvar imagem do subtitulo em mídia": {
+      "main": [
+        [
+          {
+            "node": "Criar sessão do outline com imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Section": {
+      "main": [
+        [
+          {
+            "node": "aguarde 5s",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "vai intercalar imagem?": {
+      "main": [
+        [
+          {
+            "node": "Piwigo imagem do subtítulo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Criar sessão do outline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar sessão do outline com imagem": {
+      "main": [
+        [
+          {
+            "node": "Loop Section",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar sessão do outline": {
+      "main": [
+        [
+          {
+            "node": "Loop Section",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Definiu o título?": {
+      "main": [
+        [
+          {
+            "node": "Shopia - Descrição",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Shopia - Título",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprimir imagem Subtitulo": {
+      "main": [
+        [
+          {
+            "node": "Converter para WebP Subtitulo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Converter para WebP Subtitulo": {
+      "main": [
+        [
+          {
+            "node": "Salvar imagem do subtitulo em mídia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Introdução": {
+      "main": [
+        [
+          {
+            "node": "Separar Outline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar Outlines": {
+      "main": [
+        [
+          {
+            "node": "Introdução",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar conteúdo do outline": {
+      "main": [
+        [
+          {
+            "node": "vai intercalar imagem?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "aguarde 5s": {
+      "main": [
+        [
+          {
+            "node": "Criar conteúdo do outline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post": {
+      "main": [
+        [
+          {
+            "node": "Wordpress - Publicar Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar Post com a imagem": {
+      "main": [
+        [
+          {
+            "node": "Rank Math - Buscar Palavra Chave",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar Post com a imagem e data": {
+      "main": [
+        [
+          {
+            "node": "Rank Math - Buscar Palavra Chave",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rank Math - Atualizar Descrição": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets - Atualizar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shopia - Título": {
+      "main": [
+        [
+          {
+            "node": "Shopia - Descrição",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shopia - Descrição": {
+      "main": [
+        [
+          {
+            "node": "Criar Outlines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "a32b4564-1eb1-4971-bb2e-be28c8b90e4e",
+  "id": "b0ZxseUUTNdHayrk",
+  "meta": {
+    "instanceId": "4f77dda041071057d6d47972b65c686dbee288ac198bc3d7d790a27075347603"
+  },
+  "tags": [
+    {
+      "createdAt": "2023-08-25T09:19:44.147Z",
+      "updatedAt": "2023-08-25T09:19:44.147Z",
+      "id": "ZFp4mLX8ETFnsm3R",
+      "name": "Robô de SEO"
+    }
+  ]
+}

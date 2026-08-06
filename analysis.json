@@ -1,0 +1,158 @@
+{
+  "total_arquivos_scan_global": 2073,
+  "fontes": {
+    "becreative": {
+      ".txt": 339,
+      ".json": 454
+    },
+    "becreative-8000": {
+      ".txt": 293,
+      ".json": 448
+    },
+    "community": {
+      ".txt": 29,
+      ".json": 510
+    }
+  },
+  "templates_unicos": 1194,
+  "duplicatas_exatas_removidas": 879,
+  "quase_duplicatas_meta_diferente": 5,
+  "extras_nao_workflow": 26,
+  "categorias": {
+    "automation": 251,
+    "Outros": 185,
+    "OpenAI_and_LLMs": 180,
+    "data-integration": 73,
+    "Instagram_Twitter_Social_Media": 61,
+    "AI_Research_RAG_and_Data_Analysis": 51,
+    "communication": 42,
+    "Google_Drive_and_Google_Sheets": 37,
+    "document-processing": 36,
+    "Gmail_and_Email_Automation": 34,
+    "api-webhooks": 33,
+    "Other_Integrations_and_Use_Cases": 29,
+    "Media_and_Content_Creation": 29,
+    "data-transformation": 25,
+    "Telegram": 24,
+    "PDF_and_Document_Processing": 18,
+    "Database_and_Storage": 12,
+    "WhatsApp": 11,
+    "Slack": 10,
+    "Notion": 10,
+    "analytics": 8,
+    "WordPress": 6,
+    "Forms_and_Surveys": 6,
+    "HR_and_Recruitment": 6,
+    "support": 6,
+    "Airtable": 5,
+    "Discord": 3,
+    "Agent_Orchestration": 2,
+    "Other": 1
+  },
+  "por_categoria_por_fonte": {
+    "AI_Research_RAG_and_Data_Analysis": {
+      "becreative": 38,
+      "community": 13
+    },
+    "Agent_Orchestration": {
+      "community": 2
+    },
+    "Airtable": {
+      "becreative": 5
+    },
+    "Database_and_Storage": {
+      "becreative": 5,
+      "community": 7
+    },
+    "Discord": {
+      "becreative": 3
+    },
+    "Forms_and_Surveys": {
+      "becreative": 3,
+      "community": 3
+    },
+    "Gmail_and_Email_Automation": {
+      "becreative": 20,
+      "community": 14
+    },
+    "Google_Drive_and_Google_Sheets": {
+      "becreative": 17,
+      "community": 20
+    },
+    "HR_and_Recruitment": {
+      "becreative": 4,
+      "community": 2
+    },
+    "Instagram_Twitter_Social_Media": {
+      "becreative": 10,
+      "community": 51
+    },
+    "Media_and_Content_Creation": {
+      "community": 29
+    },
+    "Notion": {
+      "becreative": 10
+    },
+    "OpenAI_and_LLMs": {
+      "becreative": 81,
+      "community": 99
+    },
+    "Other": {
+      "becreative": 1
+    },
+    "Other_Integrations_and_Use_Cases": {
+      "becreative": 29
+    },
+    "Outros": {
+      "community": 185
+    },
+    "PDF_and_Document_Processing": {
+      "becreative": 17,
+      "community": 1
+    },
+    "Slack": {
+      "becreative": 9,
+      "community": 1
+    },
+    "Telegram": {
+      "becreative": 20,
+      "community": 4
+    },
+    "WhatsApp": {
+      "becreative": 4,
+      "community": 7
+    },
+    "WordPress": {
+      "becreative": 6
+    },
+    "analytics": {
+      "becreative": 5,
+      "community": 3
+    },
+    "api-webhooks": {
+      "becreative": 20,
+      "community": 13
+    },
+    "automation": {
+      "becreative": 251
+    },
+    "communication": {
+      "becreative": 41,
+      "community": 1
+    },
+    "data-integration": {
+      "becreative": 73
+    },
+    "data-transformation": {
+      "becreative": 23,
+      "community": 2
+    },
+    "document-processing": {
+      "becreative": 28,
+      "community": 8
+    },
+    "support": {
+      "community": 6
+    }
+  }
+}

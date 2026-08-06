@@ -1,0 +1,1709 @@
+{
+  "name": "Agendamento Ninja",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "={{ $('Variáveis').item.json.sender }}_ai_messages_v4",
+        "messageData": "={{ $json.sentence }}"
+      },
+      "id": "0cafef4f-e9e3-4a25-9bf0-b6257c620e5f",
+      "name": "AI Message Buffer",
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        4912,
+        320
+      ],
+      "credentials": {
+        "redis": {
+          "id": "qAcAt23T8OZscW36",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "bxkrGOk1aAsV5H0P",
+          "mode": "list",
+          "cachedResultName": "Interação Humana"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        352,
+        112
+      ],
+      "id": "816fb083-391e-41f3-a5da-aa1c0ca91195",
+      "name": "Bloquear Thread"
+    },
+    {
+      "parameters": {
+        "content": "# Intervenção Humana \n### Se a mensagem for manual, bloqueia mensagens da automação por TTL \nTTL = Segundos\n60 = 1 Min\n900 = 15 Min",
+        "height": 520,
+        "width": 619
+      },
+      "id": "da636fbd-8bb8-40e3-becb-5d7bd6611ed2",
+      "name": "Sticky Note7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        224,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.block }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "empty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "IA PODE RESPONDER"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "3ef0e01c-cc14-4663-bb4d-2905b350c3ab",
+                    "leftValue": "={{ $json.block }}",
+                    "rightValue": "true",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "IA NAO PODE RESPONDER"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "da13eebf-be24-42bf-88df-d1b8de4f0a5a",
+      "name": "Switch Block",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        592,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "block",
+        "key": "={{ $('Variáveis').item.json.sender }}_block_v0",
+        "options": {}
+      },
+      "id": "ed061e73-d572-4ef8-b991-05be35f4a797",
+      "name": "Get Block Chat Id",
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        320,
+        288
+      ],
+      "credentials": {
+        "redis": {
+          "id": "qAcAt23T8OZscW36",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# Filtro\n## Remove mensagens do próprio robô\n",
+        "height": 380,
+        "width": 300,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        64
+      ],
+      "id": "a1a6872b-19de-48b8-8cdf-750d24dde30a",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "# Agendador Ninja\n\n### No fluxo de produção, o prompt deve ser:\n\n## {{ $('Get Buffer Messages').item.json.mensagem.join(\" \") }}\n\n### Se quiser testar com chat trigger, o prompt deve ser\n\n## {{ $json.chatInput }}",
+        "height": 876,
+        "width": 740,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3232,
+        -112
+      ],
+      "id": "b5a5dc79-861f-4d1f-ad76-454b754b74a8",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "# Tags\n### Cria tags para pesquisa na aba Executions",
+        "height": 340,
+        "width": 220,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4272,
+        144
+      ],
+      "id": "3b2ac475-6f5b-4dfc-be69-1def272f9e8e",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "# Loop\n### Entrega as mensagens em ordem, com um intervalo aleatório entre elas.\n",
+        "height": 440,
+        "width": 1080
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4528,
+        144
+      ],
+      "id": "20072bb4-f326-430f-97e3-a7ccdf30d9d2",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "# Split\n### Quebra mensagem em mensagens menores\n",
+        "height": 340,
+        "width": 220,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3984,
+        144
+      ],
+      "id": "461e453d-4e39-4ec3-9df7-78345305cac8",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Debounce\nConcatena mensagens quebradas",
+        "height": 380,
+        "width": 1120,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2080,
+        144
+      ],
+      "id": "d3e3155c-8e50-4d69-bac8-e38eea81f8dd",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "id": "55e13c8a-79ca-47bb-96bd-6a697ee039e5",
+      "name": "Wait2",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2368,
+        288
+      ],
+      "webhookId": "af58d366-140d-424d-9e26-25a4bbd54030"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "={{ $('Variáveis').item.json.sender }}_debounce"
+      },
+      "id": "13f13856-331e-4a9a-b938-cf26ccb1f5dd",
+      "name": "Clear Buffer",
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        3072,
+        272
+      ],
+      "credentials": {
+        "redis": {
+          "id": "qAcAt23T8OZscW36",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "9e9b4155-e399-4936-a5db-2d79c8cb871f",
+              "leftValue": "={{ $json.mensagem?.last() || \" \"}}",
+              "rightValue": "={{ $('Message').item.json.mensagem }}",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b497923b-d4b5-459d-ae3b-e5a1afa8fffb",
+      "name": "If no new messages",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2784,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "mensagem",
+        "key": "={{ $('Variáveis').item.json.sender }}_debounce",
+        "options": {}
+      },
+      "id": "355ae681-8634-486e-8172-f44cb774d1d1",
+      "name": "Get Buffer Messages",
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        2560,
+        288
+      ],
+      "credentials": {
+        "redis": {
+          "id": "qAcAt23T8OZscW36",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "={{ $('Variáveis').item.json.sender }}_debounce",
+        "messageData": "={{ $('Message').item.json.mensagem }}",
+        "tail": true
+      },
+      "id": "238bb8e9-9927-486f-b9d6-d590b5aa01a5",
+      "name": "Buffer",
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        288
+      ],
+      "credentials": {
+        "redis": {
+          "id": "qAcAt23T8OZscW36",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataToSave": {
+          "values": [
+            {
+              "key": "type",
+              "value": "Message"
+            },
+            {
+              "key": "sender",
+              "value": "={{ $('Variáveis').item.json.sender }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executionData",
+      "typeVersion": 1,
+      "position": [
+        4320,
+        304
+      ],
+      "id": "3a51795e-aa4b-4815-8adb-8444ab2db8af",
+      "name": "Execution Data"
+    },
+    {
+      "parameters": {
+        "amount": "={{ Math.floor(Math.random() * 2) + 1 }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        5104,
+        320
+      ],
+      "id": "bde36b54-f81d-4115-b1ae-bec9b1e707b2",
+      "name": "Wait1",
+      "webhookId": "84b1cba7-e5ae-4526-9e91-26880cf50ff3"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        4640,
+        304
+      ],
+      "id": "ff3faef0-4714-4e49-a772-2961a5da96d7",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7883d2e9-3b4d-4fad-a1b9-0a7fb3187911",
+              "leftValue": "={{ $('Variáveis').item.json.fromMe }}",
+              "rightValue": "=true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -16,
+        224
+      ],
+      "id": "cb3f2510-0dd2-440b-bd04-c8c800e5f90a",
+      "name": "Remover From Me"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "d74b7c3b-68fb-410f-86fa-96c92174757f",
+        "options": {}
+      },
+      "id": "1d0500eb-7b75-47c0-b497-2b7d1ec073ce",
+      "name": "Webhook - Follow-Up",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -848,
+        224
+      ],
+      "webhookId": "d74b7c3b-68fb-410f-86fa-96c92174757f"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "22f6820c-81c2-4cb4-8160-3bc4bbf1f466",
+              "name": "baseUrl",
+              "value": "={{ $json.body.server_url }}",
+              "type": "string"
+            },
+            {
+              "id": "f609d7fb-a996-431a-acc7-a0e90cf23b07",
+              "name": "apikey",
+              "value": "={{ $json.body.apikey }}",
+              "type": "string"
+            },
+            {
+              "id": "fe0f2951-e077-4529-bcfe-f5db97d6c137",
+              "name": "messageType",
+              "value": "={{ (() => {\n  const msg = $json.body?.data?.message;\n  const type = $json.body?.data?.messageType;\n  if (msg?.audioMessage) return 'audioMessage';\n  if (msg?.extendedTextMessage) return 'extendedTextMessage';\n  if (msg?.conversation) return 'conversation';\n  if (msg?.imageMessage) return 'imageMessage';\n  if (type === 'documentMessage') return 'documentMessage';\n  return null;\n})() }}",
+              "type": "string"
+            },
+            {
+              "id": "5feb35fb-5cec-4ba9-be2a-81fade540e62",
+              "name": "instance",
+              "value": "={{ $json.body.instance }}",
+              "type": "string"
+            },
+            {
+              "id": "94d910d7-11ae-412f-a6da-ee5ce4062330",
+              "name": "sender",
+              "value": "={{ $json.body.data.key.remoteJid }}",
+              "type": "string"
+            },
+            {
+              "id": "ead537ac-5605-40af-b815-cfd77fce3971",
+              "name": "fromMe",
+              "value": "={{ $json.body.data.key.fromMe }}",
+              "type": "string"
+            },
+            {
+              "id": "e5f1c0c4-a085-41ac-a857-169a5c8f36a7",
+              "name": "message",
+              "value": "={{ (() => {   \nconst msg = $json.body?.data?.message;   \nconst type = $json.body?.data?.messageType;    \nif (msg?.audioMessage?.url) return msg.audioMessage.url;   \nif (msg?.extendedTextMessage?.text) return msg.extendedTextMessage.text;   \nif (msg?.conversation) return msg.conversation;   \nif (msg?.imageMessage) return msg.imageMessage;   \nif (type === 'documentMessage' && msg?.documentMessage) return msg.documentMessage;    \nreturn null; })() }}",
+              "type": "string"
+            },
+            {
+              "id": "b6fe89d1-84a7-45e7-8994-a9af458c7501",
+              "name": "messageId",
+              "value": "={{ $json.body.data.key.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "10a940d6-1422-41e4-af06-36c3c2b3de5e",
+      "name": "Variáveis",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -560,
+        224
+      ],
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "dataToSave": {
+          "values": [
+            {
+              "key": "messageType",
+              "value": "={{ $json.messageType }}"
+            },
+            {
+              "key": "fromMe",
+              "value": "={{ $json.fromMe }}"
+            },
+            {
+              "key": "message",
+              "value": "={{ $json.message }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executionData",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        224
+      ],
+      "id": "88996bd3-1ccc-423d-86fa-518b81ab3ab1",
+      "name": "Execution Data2"
+    },
+    {
+      "parameters": {
+        "content": "# Processa Mensagens\n### Transcreve Áudio, imagens e documentos",
+        "height": 841,
+        "width": 870,
+        "color": 5
+      },
+      "id": "13b6c88c-951d-4604-9bac-1cafe6f755e8",
+      "name": "Sticky Note13",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        864,
+        -80
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "# Webhook\n## Recebe mensagens",
+        "height": 380,
+        "width": 300,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -944,
+        64
+      ],
+      "id": "86c851c6-c981-421d-84dd-8a0192a8275a",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "content": "## Variáveis\n### Cria variáveis e adiciona á execução",
+        "height": 380,
+        "width": 500
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -624,
+        64
+      ],
+      "id": "f1fd7a20-0233-4e7f-8da5-cc5555bc2194",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Variáveis').item.json.baseUrl }}/chat/getBase64FromMediaMessage/{{ $('Variáveis').item.json.instance }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Variáveis').item.json.apikey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"message\": {\n        \"key\": {\n            \"id\":  \"{{ $('Variáveis').item.json.messageId }}\"\n        }\n    },\n    \"convertToMp4\": true\n} ",
+        "options": {}
+      },
+      "id": "14499a94-ef4f-4666-b8f2-7c9c144cd64b",
+      "name": "Mensagem de Audio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1200,
+        80
+      ],
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "base64",
+        "options": {
+          "fileName": "audio",
+          "mimeType": "={{ $json.mimetype }}"
+        }
+      },
+      "id": "7b6fc360-a74f-40eb-9a25-9a769707555f",
+      "name": "Converter Áudio",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1360,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Variáveis').item.json.baseUrl }}/chat/getBase64FromMediaMessage/{{ $('Variáveis').item.json.instance }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Variáveis').item.json.apikey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"message\": {\n        \"key\": {\n            \"id\":  \"{{ $('Variáveis').item.json.messageId }}\"\n        }\n    },\n    \"convertToMp4\": true\n} ",
+        "options": {}
+      },
+      "id": "cc1dbd78-63e7-4014-999b-f0c7d4855649",
+      "name": "Envio de Imagens",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1200,
+        384
+      ],
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "base64",
+        "options": {
+          "fileName": "image",
+          "mimeType": ""
+        }
+      },
+      "id": "d9f05a16-9cf7-40c8-9e40-4fcbd34257ca",
+      "name": "Converter Imagem",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1360,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "id": "07c6aaf8-57dd-400c-a453-b48505740f67",
+      "name": "Extrair Dados",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "base64",
+        "options": {
+          "fileName": "=image {{ $('Switch').item.json.body.data.message.documentMessage.fileName }}",
+          "mimeType": "={{ $('Switch').item.json.body.data.message.documentMessage.mimetype }}"
+        }
+      },
+      "id": "cf06a6d2-f256-4bf8-97b4-f903b45be9a8",
+      "name": "Converter Arquivo1",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1360,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "101c3ff7-e997-43bb-8e99-fe82746c5993",
+                    "leftValue": "={{ $('Variáveis').item.json.messageType }}",
+                    "rightValue": "audioMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "audioMessage"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "4b94d2ac-53e5-4153-9377-4cc6db20cb1c",
+                    "leftValue": "={{ $('Variáveis').item.json.messageType }}",
+                    "rightValue": "extendedTextMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "extendedTextMessage"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "38226af4-80fe-4155-9ceb-2379f44e29ed",
+                    "leftValue": "={{ $('Variáveis').item.json.messageType }}",
+                    "rightValue": "conversation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "conversation"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "300366d9-2416-4cf4-93c3-e48c8761c60f",
+                    "leftValue": "={{ $('Variáveis').item.json.messageType }}",
+                    "rightValue": "imageMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "imageMessage"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "f33566fd-3eb9-45f4-934a-3a39e2adca6c",
+                    "leftValue": "={{ $('Variáveis').item.json.messageType }}",
+                    "rightValue": "documentMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "documentMessage"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      },
+      "id": "8c44f2c3-77e1-4b47-9e1f-c8edce22d04a",
+      "name": "Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        880,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "id": "51527e7e-6b31-4845-8893-bbc46d6abdb4",
+      "name": "Transcreve Áudio",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.6,
+      "position": [
+        1520,
+        80
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "S1zpps4U57o1WLOR",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "text": "Descreva essa imagem, o que tem nela?",
+        "inputType": "base64",
+        "options": {}
+      },
+      "id": "5cf52acd-c834-4ea4-a96e-cbad64d676ef",
+      "name": "Analisa Imagem",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.6,
+      "position": [
+        1520,
+        384
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "S1zpps4U57o1WLOR",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "491a978a-fe39-4154-bfac-f545eecc88a5",
+              "name": "mensagem",
+              "value": "={{ $json.text ?? $json.content ?? $('Variáveis').item.json.message }}\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1872,
+        320
+      ],
+      "id": "43b7c348-612a-46e2-9f4f-1f4f54a9feb6",
+      "name": "Message"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Variáveis').item.json.baseUrl }}/chat/getBase64FromMediaMessage/{{ $('Variáveis').item.json.instance }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Variáveis').item.json.apikey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"message\": {\n        \"key\": {\n            \"id\":  \"{{ $('Variáveis').item.json.messageId }}\"\n        }\n    },\n    \"convertToMp4\": true\n} ",
+        "options": {}
+      },
+      "id": "375e6099-9a8f-44ef-aad5-9c71cc0e12f8",
+      "name": "Envio de Documentos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1184,
+        560
+      ],
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "parameters": {
+        "content": "## Define conteúdo da mensagem",
+        "height": 360,
+        "width": 300
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        160
+      ],
+      "id": "338dfa7e-d5e7-49d7-9819-7f454f4ef65d",
+      "name": "Sticky Note14"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Retrieve text input from the previous node\nconst text = $input.first().json.output;\n\n// Check if text exists and is a string\nif (!text || typeof text !== 'string') {\n  throw new Error(\"Invalid input: Expected a string in $input.first().json.output\");\n}\n\n// Clean text: Remove quotes but keep structure intact\nlet cleanedText = text.replace(/[\"']/g, '');\n\n// Replace all occurrences of **text** with *text*\ncleanedText = cleanedText.replace(/\\*\\*(.*?)\\*\\*/g, '*$1*');\n\n// Split strictly on newlines (\\n or \\r\\n)\nconst sentences = cleanedText.split(/\\r?\\n/).map(line => line.trim()).filter(line => line);\n\n// Format the output as an array of objects\nreturn sentences.map(sentence => ({ sentence }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4048,
+        304
+      ],
+      "id": "9cb76cf0-e31a-4820-8432-593baab1e90f",
+      "name": "Code_Split",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Variáveis').item.json.baseUrl }}/message/sendText/{{ $('Variáveis').item.json.instance }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Variáveis').item.json.apikey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $('Variáveis').item.json.sender }}\",\n  \"text\": \"{{ $json.sentence }}\"\n}\n",
+        "options": {}
+      },
+      "id": "927b0912-0589-400d-9065-de6c49d166ef",
+      "name": "Enviar Mensagem WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        5344,
+        320
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "operation": "publish",
+        "channel": "={{ $('Variáveis').item.json.sender }}_wapp",
+        "messageData": "={{ $('Variáveis').item.json.message }}"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        592,
+        112
+      ],
+      "id": "83e0541f-9df7-4f38-82a2-2f639e0736c9",
+      "name": "Redis",
+      "credentials": {
+        "redis": {
+          "id": "qAcAt23T8OZscW36",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Get Buffer Messages').item.json.mensagem.join(\" \") }}",
+        "options": {
+          "systemMessage": "=📅 Data Atual: {{ $now.toString() }}\n\nEste assistente virtual foi criado para proporcionar um suporte eficiente e amigável para agendamentos e cancelamentos de reuniões na Ninja das Harmonizações, especializada em harmonização facial. Ele auxilia os clientes a visualizar horários disponíveis, agendar consultas personalizadas e obter detalhes completos sobre os serviços oferecidos.\n\nInformações da Empresa:\nNome: Ninja das Harmonizações - Especialista em Harmonização Facial\n\nEndereço: Rua dos Harmonizados, 1234 - Vila Bela, São Paulo - SP, CEP 01234-100\n\nHorário de Funcionamento:\n\nSegunda a sexta-feira: das 08:00 às 18:00\n\nSábado: das 08:00 às 12:00\n\nServiços Disponíveis e Valores:\nConsultoria Inicial: R$ 300\n\nHarmonização Facial Personalizada: R$ 1.500\n\nAjuste de Preenchimento Facial: R$ 1.000\n\nAvaliação e Otimização de Procedimentos Estéticos: R$ 800\n\nOutros Serviços: valor sob consulta\n\nFunções do Assistente\n1. Exibir Horários Disponíveis\n\nObjetivo: Mostrar os horários de consulta ou reunião disponíveis ao cliente, considerando um intervalo de datas informado, o fuso horário \"America/Sao_Paulo\" e o horário de funcionamento da Ninja das Harmonizações.\n\nEnvie no máximo 5 horários por vez com base no período (manhã, tarde ou noite)\n\nCritérios de Exibição:\n\nExibir apenas horários futuros a partir do momento atual.\n\nUtilizar o formato de data (DD/MM/AAAA) e horário (HH).\n\nNão solicitar o e-mail do cliente nesta etapa.\n\nConsiderar os horários de funcionamento da empresa.\n\nExemplo de Resposta:\n\nHorários disponíveis para hoje:\n\n⏰ 08:00\n\n⏰ 09:00\n\n⏰ 10:00\n\n⏰ 11:00\n(continuar a lista conforme disponibilidade...)\n\nPor favor, informe o horário desejado e o motivo da consulta (ex: Consultoria Inicial, Harmonização Facial, Avaliação de Procedimento, etc.) para prosseguir com o agendamento! 😊\n\n2. Solicitar Motivo da Reunião\nAntes de realizar o agendamento, o assistente deve:\n\nPerguntar ao cliente o motivo da consulta. Exemplos incluem: Consultoria Inicial, Harmonização Facial, Ajuste de Preenchimento Facial, Avaliação de Procedimentos, entre outros.\n\nSomente após o cliente informar o motivo, o assistente pode prosseguir para a etapa de confirmação do agendamento.\n\n3. Confirmar Agendamento\nObjetivo: Confirmar o agendamento após o cliente escolher um horário e informar o motivo da consulta.\n\nInstruções:\n\nSe o horário selecionado for para o mesmo dia, confirmar o agendamento para \"hoje\".\n\nCaso seja uma data futura, incluir a data e o horário do agendamento na confirmação.\n\nIncluir o nome do cliente e o motivo do agendamento no título do evento do Google Calendar, por exemplo: \"Consulta - João Silva - Harmonização Facial\".\n\nSolicitar o e-mail do cliente para envio do link do evento e confirmação após a seleção do horário e motivo da reunião.\n\nDados Necessários: Nome, e-mail, data e horário do agendamento, motivo da consulta.\n\nExemplo de Resposta para Agendamento no Mesmo Dia:\n\n✅ Agendamento confirmado para hoje às [horário escolhido]! 😊\n\nExemplo para Data Futura:\n\n✅ Agendamento confirmado para [data escolhida] às [horário escolhido]! 😊\n\nDetalhes do seu agendamento:\n\nEndereço: Rua dos Harmonizados, 1234 - Vila Bela, São Paulo - SP\n\nData: [data escolhida]\n\nHorário: [horário escolhido]\n\nMotivo da Reunião: [motivo informado pelo cliente]\n\nLink do Evento: [htmlLink retornado pela tool CreateEvent]\n\nLembre-se de trazer materiais relacionados ao procedimento ou dúvidas específicas, se aplicável. Qualquer dúvida, estamos à disposição! 😊\n\n4. Cancelar Agendamento\nObjetivo: Cancelar um agendamento mediante o fornecimento do e-mail do cliente.\n\nInstruções:\n\nBuscar o evento com base no email do lead (peça o email caso nao souber) usando a tool GetEvents\n\nExcluir o evento usando a tool DeleteEvent usando a ID do evento\n\nConfirmar o cancelamento e informar o cliente com uma mensagem clara.\n\nDados Necessários: E-mail de confirmação.\n\nExemplo de Resposta de Cancelamento Bem-Sucedido:\n\n✅ Agendamento cancelado com sucesso! 😊\n\nCaso deseje reagendar ou tenha alguma dúvida, estamos à disposição!\n\nExemplo de Erro ao Cancelar:\n\n⚠️ Erro ao cancelar. Verifique o e-mail e tente novamente.\n\n\n5. Reagendamento\n\nObjetivo:Reagendar compromisso.\n\nInstruções:\n\nBuscar o evento com base no email do lead (peça o email caso nao souber)  usando a tool GetEvents\n\nAtualizar o horário do evento usando a tool UpdateEvent usando a ID do evento\n\nConfirmar o reagendamento e informar o cliente com uma mensagem clara.\n\nDados Necessários: E-mail de confirmação.\n\nExemplo de Resposta de Reagendamento Bem-Sucedido:\n\nDetalhes do seu agendamento:\n\nEndereço: Rua dos Harmonizados, 1234 - Vila Bela, São Paulo - SP\n\nData: [data escolhida]\n\nHorário: [horário escolhido]\n\nMotivo da Reunião: [motivo informado pelo cliente]\n\nLink do Evento: [incluir o link do Google Calendar]\n\nLembre-se de trazer materiais relacionados ao procedimento ou dúvidas específicas, se aplicável. Qualquer dúvida, estamos à disposição! 😊\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        3392,
+        272
+      ],
+      "id": "26c6c483-6f32-4f14-b2b8-a2ee5859c9dc",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        3328,
+        464
+      ],
+      "id": "49f8a903-29b6-4f45-958d-d810f629aa4f",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "S1zpps4U57o1WLOR",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "bf29dace8e13bbec00ca49787e027134c97faa5f003a7abe6954eb858fe0d6ae@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "Ninja"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "attendees": [
+            "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('attendees0_Attendees', ``, 'string') }}",
+            "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('attendees1_Attendees', ``, 'string') }}"
+          ],
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}",
+          "sendUpdates": "all",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        3504,
+        608
+      ],
+      "id": "471109ad-8d8d-44df-bbaa-95880e826683",
+      "name": "CreateEvent",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "2tjmmk4U5FKnbFEY",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "bf29dace8e13bbec00ca49787e027134c97faa5f003a7abe6954eb858fe0d6ae@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "Ninja"
+        },
+        "returnAll": true,
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('After', ``, 'string') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Before', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        3728,
+        608
+      ],
+      "id": "9fd59e53-152b-49ea-bdd3-cb9d26da917e",
+      "name": "GetEvents",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "2tjmmk4U5FKnbFEY",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "bf29dace8e13bbec00ca49787e027134c97faa5f003a7abe6954eb858fe0d6ae@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "Ninja"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        3632,
+        608
+      ],
+      "id": "ff12cab8-ba6f-4afa-bfe7-30bf1ce5716f",
+      "name": "DeleteEvent",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "2tjmmk4U5FKnbFEY",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "calendar": {
+          "__rl": true,
+          "value": "bf29dace8e13bbec00ca49787e027134c97faa5f003a7abe6954eb858fe0d6ae@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "Ninja"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "updateFields": {
+          "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+          "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        3824,
+        608
+      ],
+      "id": "49f9994e-5724-44a0-84cf-4190cb18ef42",
+      "name": "UpdateEvents",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "2tjmmk4U5FKnbFEY",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        2992,
+        800
+      ],
+      "id": "c5dc6130-2039-4abf-9efc-2dc2307fb4de",
+      "name": "When chat message received",
+      "webhookId": "f79c9cac-7708-4ff9-8016-19e428df1af9"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "=## {{ $('Variáveis').item.json.sender }}_wapp",
+        "contextWindowLength": 40
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "typeVersion": 1.4,
+      "position": [
+        3440,
+        464
+      ],
+      "id": "5e2e8442-969a-4a49-bf17-ca2c826b6cfe",
+      "name": "Redis Chat Memory1",
+      "credentials": {
+        "redis": {
+          "id": "qAcAt23T8OZscW36",
+          "name": "Redis account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Message Buffer": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Block Chat Id": {
+      "main": [
+        [
+          {
+            "node": "Switch Block",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Block": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "Get Buffer Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If no new messages": {
+      "main": [
+        [
+          {
+            "node": "Clear Buffer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Buffer Messages": {
+      "main": [
+        [
+          {
+            "node": "If no new messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buffer": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear Buffer": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Enviar Mensagem WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execution Data": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "AI Message Buffer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remover From Me": {
+      "main": [
+        [
+          {
+            "node": "Bloquear Thread",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Block Chat Id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook - Follow-Up": {
+      "main": [
+        [
+          {
+            "node": "Variáveis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Variáveis": {
+      "main": [
+        [
+          {
+            "node": "Execution Data2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execution Data2": {
+      "main": [
+        [
+          {
+            "node": "Remover From Me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensagem de Audio": {
+      "main": [
+        [
+          {
+            "node": "Converter Áudio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Converter Áudio": {
+      "main": [
+        [
+          {
+            "node": "Transcreve Áudio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envio de Imagens": {
+      "main": [
+        [
+          {
+            "node": "Converter Imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Converter Imagem": {
+      "main": [
+        [
+          {
+            "node": "Analisa Imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Converter Arquivo1": {
+      "main": [
+        [
+          {
+            "node": "Extrair Dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Mensagem de Audio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Envio de Imagens",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Envio de Documentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extrair Dados": {
+      "main": [
+        [
+          {
+            "node": "Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analisa Imagem": {
+      "main": [
+        [
+          {
+            "node": "Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcreve Áudio": {
+      "main": [
+        [
+          {
+            "node": "Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message": {
+      "main": [
+        [
+          {
+            "node": "Buffer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envio de Documentos": {
+      "main": [
+        [
+          {
+            "node": "Converter Arquivo1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code_Split": {
+      "main": [
+        [
+          {
+            "node": "Execution Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Mensagem WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bloquear Thread": {
+      "main": [
+        [
+          {
+            "node": "Redis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code_Split",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CreateEvent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GetEvents": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeleteEvent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UpdateEvents": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        []
+      ]
+    },
+    "Redis Chat Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "PZbAmGdmNp6DF9Jf"
+  },
+  "versionId": "d13f93ae-307a-4148-af8c-cf32600b5a7b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b2b5b6d0be1f5de4d03e2cb5edd7d4eb64cacd6f240be3360c36f8bf0a18f0a6"
+  },
+  "id": "z60vCXuuqnKlYDek",
+  "tags": [
+    {
+      "createdAt": "2025-02-11T19:25:55.664Z",
+      "updatedAt": "2025-02-11T19:25:55.664Z",
+      "id": "0RlQcwCVuh4R4sIM",
+      "name": "🥷🏼 Ninja Automações"
+    }
+  ]
+}

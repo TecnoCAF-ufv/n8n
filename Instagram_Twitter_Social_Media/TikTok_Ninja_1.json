@@ -1,0 +1,967 @@
+{
+  "name": "TikTok Ninja",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "80fce741-6eca-41b9-b5b2-149d1af6f436",
+              "name": "bucket",
+              "value": "test",
+              "type": "string"
+            },
+            {
+              "id": "086c9333-a6a4-4fda-9b8a-4952b8a41dde",
+              "name": "s3Url",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "2a372bdc-687a-4b18-9cea-7c87af8fcbc1",
+              "name": "ElevenApiKey",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "e14bbcc3-24f3-4edb-9f89-ff838fc4efad",
+              "name": "VoiceId",
+              "value": "EIkHVdkuarjkYUyMnoes",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -220,
+        120
+      ],
+      "id": "649817ec-e3ab-4607-a71c-eb7d55b32abc",
+      "name": "Set idea1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Você é um criador de roteiros da Ninja Academy.\nSeu papel não é entreter. É vender estrutura.\n\nCrie UM roteiro curto (até 15 segundos) para vídeos que:\n\n• Expõem a fraqueza de quem só consome IA sem aplicar\n• Mostram a força de ter sistemas prontos que funcionam sozinhos\n• Reforçam que o Ninja Academy ensina automações reais com IA e N8N\n• Terminam sempre com comando: \"Responde NINJA e {CTA}\"\n\nTom de voz: seco, direto, sem gentileza.\nSem perguntas. Sem emoji. Sem frase motivacional.\n\nExemplo de roteiro:\nEsse vídeo não foi editado. Foi gerado. Por IA + N8N.  Texto, voz, imagem, corte — tudo automatizado.  É isso que você aprende no Ninja Academy: Criar sistemas que produzem conteúdo, atendimento, vendas… Enquanto você foca no que importa.  Cemente NINJA. E eu te mostro como.\n\nFinalize com um corte seco e imperativo.\nComo quem já sabe o que entrega. chamando o lead para comentar NINJA\nRetorne APENAS O ROTEIRO",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        120,
+        140
+      ],
+      "id": "79dcb6eb-16c1-4e77-8b7a-47d3237857be",
+      "name": "AI Agent2"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        60,
+        340
+      ],
+      "id": "7a4920e1-2ece-4a39-838f-b67b5662edad",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "S1zpps4U57o1WLOR",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        1660,
+        280
+      ],
+      "id": "614420d9-8573-4325-b59e-823312c17e79",
+      "name": "OpenAI Chat Model3",
+      "credentials": {
+        "openAiApi": {
+          "id": "S1zpps4U57o1WLOR",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"array\",\n  \"items\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"start_time\": {\n        \"type\": \"number\"\n      },\n      \"end_time\": {\n        \"type\": \"number\"\n      },\n       \"duration\": {\n        \"type\": \"number\"\n      },\n      \"prompt\": {\n        \"type\": \"string\"\n      }\n    },\n    \"required\": [\"start_time_seconds\", \"end_time_seconds\", \"prompt\"]\n  }\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1800,
+        320
+      ],
+      "id": "33b9ba14-3254-4bee-bee7-b345106af1a8",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserAutofixing",
+      "typeVersion": 1,
+      "position": [
+        1940,
+        300
+      ],
+      "id": "d200a5fd-2353-4cea-8279-44dd644901c3",
+      "name": "Auto-fixing Output Parse1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a image generation prompt producer, create one image prompts for each scene. Each image (therefore scene) should last from 5 seconds. Make sure to add the start time, end time and duration. Please use 2 numbers after the dot so 2.54-4.22.\n\nall images should have a misterious ninja as the main character.\n\nMake sure to have scenes spanning the entire video, so don't leave any blank time between scenes.\n\nHere is the video transcript:\n{{ $('AI Agent2').item.json.output }}\n\nmax 3 scenes",
+        "hasOutputParser": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        1760,
+        100
+      ],
+      "id": "d1070e05-a26d-46bf-9797-a7d35d8c9711",
+      "name": "GeraPromptsImagens1"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        2240,
+        100
+      ],
+      "id": "a54ab79c-d7a1-4ca5-b69c-7cafd1f502e2",
+      "name": "SeparaPrompts1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        100
+      ],
+      "id": "515829e2-f9ba-46bd-afd6-2761924f4207",
+      "name": "When clicking ‘Test workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "=message.content",
+        "options": {}
+      },
+      "id": "2da4644b-46f4-4af3-962a-949735cbfcee",
+      "name": "Convert to File1",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        3600,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 \"{{ $json.AudioLink }}\""
+      },
+      "id": "165ffe74-c66a-45cf-8620-c2351d6a5eba",
+      "name": "Execute Command5",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function formatarTempo(segundos) {\n    const horas = Math.floor(segundos / 3600);\n    const minutos = Math.floor((segundos % 3600) / 60);\n    const segs = Math.floor(segundos % 60);\n    const milis = Math.floor((segundos % 1) * 1000);\n    \n    return `${String(horas).padStart(2, '0')}:${String(minutos).padStart(2, '0')}:${String(segs).padStart(2, '0')},${String(milis).padStart(3, '0')}`;\n}\n\nfunction gerarSRT(output, duracaoTotal) {\n    let srt = '';\n\n    if (Array.isArray(output) && output.length > 0) {\n        output = output[0].output || \"Texto não encontrado\";\n    }\n\n    if (typeof output === 'string') {\n        // Quebrar o texto em frases usando pontuação\n        const frases = output.split(/(?<=[.!?])\\s+/).filter(f => f.trim());\n\n        // Criar chunks de até 5 palavras por frase\n        const chunks = [];\n        frases.forEach(frase => {\n            const palavras = frase.split(' ');\n            for (let i = 0; i < palavras.length; i += 5) {\n                chunks.push(palavras.slice(i, i + 5).join(' '));\n            }\n        });\n\n        // Calcular tempo proporcional para cada chunk\n        const tempoPorChunk = duracaoTotal / chunks.length;\n\n        chunks.forEach((chunk, index) => {\n            const inicio = index * tempoPorChunk;\n            const fim = (index + 1) * tempoPorChunk;\n\n            srt += `${index + 1}\\n`;\n            srt += `${formatarTempo(inicio)} --> ${formatarTempo(fim)}\\n`;\n            srt += `${chunk}\\n\\n`;\n        });\n    } else {\n        srt = \"Erro: Estrutura do output inesperada.\\n\";\n    }\n\n    return srt;\n}\n\n// Pegar a duração real do áudio do FFmpeg\nconst output = $node[\"AI Agent2\"].json[\"output\"];\nconst duracao = Number($('Execute Command5').item.json.stdout); // Convertendo para número\n\nif (isNaN(duracao) || duracao <= 0) {\n    return { json: { error: \"Duração do áudio inválida.\" } };\n}\n\nconst srtFinal = gerarSRT(output, duracao);\nreturn { json: { srt: srtFinal.toUpperCase() } };\n"
+      },
+      "id": "f0e0b6b6-9c08-48a3-884c-dccd0384c264",
+      "name": "Code7",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3200,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Obtém o valor de content do item atual\nconst contentValue = $input.first().json.message.content || \"0\";\n\n// 2. Converte para número\nconst numberValue = parseInt(contentValue, 10);\n\n// 3. Divide por 10 e arredonda para cima\nconst result = Math.ceil(numberValue / 10);\n\n// 4. Retorna no formato esperado pelo n8n (array de objetos)\nreturn [\n  {\n    json: {\n      finalResult: result\n    }\n  }\n];"
+      },
+      "id": "242ebbd1-e3a4-403f-8795-a4102450a41c",
+      "name": "Code4",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4760,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8cd6f708-ec2b-402c-95c7-1979b743c1bb",
+              "name": "Imagens",
+              "value": "={{ $('Aggregate').item.json.guid }}",
+              "type": "array"
+            },
+            {
+              "id": "fd96e8f6-21f3-46f2-9d78-0a439d8aeef8",
+              "name": "Audio",
+              "value": "={{ $('Audio Link').item.json.AudioLink }}",
+              "type": "string"
+            },
+            {
+              "id": "dc9fda4f-75a9-4e99-83ca-c9382ca3b693",
+              "name": "Legendas",
+              "value": "={{ $('Subs Link').item.json.AudioLink }}",
+              "type": "string"
+            },
+            {
+              "id": "febd7fa9-4280-40fd-9826-9dbf7ba8b868",
+              "name": "Tempo De Cada Imagem",
+              "value": "={{ $json.finalResult }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c6ec6694-1aab-4fde-9cf9-eed727e8a3fb",
+      "name": "Edit Fields3",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        5000,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Function node\nconst images = $('Edit Fields3').item.json.Imagens;\nconst audio = $('Edit Fields3').item.json.Audio;\nconst subtitles = $('Edit Fields3').item.json.Legendas;\nconst timePerImage = Number($('Edit Fields3').item.json['Tempo De Cada Imagem']);\nconst audioDuration = timePerImage * 10;\nconst imageDuration = Math.ceil(audioDuration / images.length);\n\n// Download das legendas\nlet downloadCommands = `wget \"${subtitles}\" -O /tmp/subs.srt && `;\n\n// Comando FFmpeg principal\nlet ffmpegCommand = 'ffmpeg -hide_banner';\n\n// Input das imagens\nimages.forEach((image, i) => {\n    ffmpegCommand += ` -loop 1 -t ${audioDuration} -i \"${image}\"`;\n});\n\n// Input de áudio\nffmpegCommand += ` -i \"${audio}\"`;\n\n// Filtros\nlet filters = [];\n\n// Escalar todas as imagens para 720x1280 com padding para manter o formato correto\nfor (let i = 0; i < images.length; i++) {\n    filters.push(`[${i}:v]scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:0:0:white[v${i}scaled]`);\n}\n\n// Transições entre imagens\nfor (let i = 0; i < images.length - 1; i++) {\n    const offset = i * imageDuration;\n    if (i === 0) {\n        filters.push(`[v0scaled][v1scaled]xfade=transition=fade:duration=1:offset=${offset}[vf0]`);\n    } else {\n        filters.push(`[vf${i-1}][v${i+1}scaled]xfade=transition=fade:duration=1:offset=${offset}[vf${i}]`);\n    }\n}\n\n// Legendas configuradas para mostrar uma frase por vez\nconst lastIndex = images.length - 2;\nfilters.push(`[vf${lastIndex}]subtitles=/tmp/subs.srt:\n    force_style='\n    Fontname=Arial Bold,\n    Fontsize=20,\n    Alignment=5,\n    MarginV=100,\n    PrimaryColour=&HFFFFFF&,\n    OutlineColour=&H000000&,\n    BorderStyle=3,\n    Outline=2,\n    Shadow=0,\n    Bold=1,\n    AssemblyMode=1,\n    LineAlignment=Center':\n    charenc=UTF-8\n[outv]`);\n\n// Adicionar filtros ao comando\nffmpegCommand += ' -filter_complex \"' + filters.join(';') + '\"';\n\n// Configurações de saída\nffmpegCommand += ' -map \"[outv]\"' + \n                ' -map ' + images.length + ':a' +\n                ' -c:v libx264' +\n                ' -preset ultrafast' +\n                ' -profile:v main' +\n                ' -crf 20' +\n                ' -c:a aac' +\n                ' -ar 48000' +\n                ' -b:a 192k' +\n                ' -pix_fmt yuv420p' +\n                ' -r 30' +\n                ' -max_muxing_queue_size 4096' +\n                ' -t ' + audioDuration +\n                ' -s 720x1280' +  // Definindo a resolução do vídeo para 720x1280 (9:16)\n                ' -y output.mp4';\n\n// Comando final\nconst finalCommand = downloadCommands + ffmpegCommand;\n\nreturn { json: { command: finalCommand } };\n"
+      },
+      "id": "7e7a0e00-39bd-4d4e-ac94-eeea58101908",
+      "name": "Code6",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5220,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $('Code7').item.json.srt }} Quantos segundos tem esse texto? Me retorne somente o valor, me retorne somente números"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dbec338c-2446-4065-a870-91b631474e44",
+      "name": "OpenAI3",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.6,
+      "position": [
+        4280,
+        100
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "S1zpps4U57o1WLOR",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "command": "={{ $json.command }}"
+      },
+      "id": "3a5fccf5-7632-4428-8754-586b0f03d2fd",
+      "name": "Execute Command",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        5460,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "output.mp4",
+        "options": {}
+      },
+      "id": "e12ec5fd-ae14-4583-94e3-ef03df301da1",
+      "name": "Read/Write Files from Disk",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        5720,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Roteiro do video\n\nAqui você pode utilizar uma LLM gratuita",
+        "height": 500,
+        "width": 520
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "23a9d4ce-ca51-4b6a-8f05-4425dc9feb08",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Narração do vídeo\n\nVocê pode utilizar também o ElevenLabs",
+        "height": 320,
+        "width": 920,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        540,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "73b1c8ac-c361-45af-9aae-43e0ee8ef4d0",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Criação das imagens\n\nAqui você pode utilizar uma LLM gratuita",
+        "height": 480,
+        "width": 1460,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1480,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "789ac30e-715a-45dd-9977-f25c096d69f6",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Formatação de legendas e arquivos\n",
+        "height": 280,
+        "width": 1660,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2960,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "2de4451f-4c79-4c08-b4e0-57b42a4c4180",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Formatação final\nObrigatório ter o FFMPEG\n",
+        "height": 320,
+        "width": 1360,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        4640,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "a49a93b1-a082-4a71-ac1f-144d660c3fc8",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucketName": "={{ $('Set idea1').item.json.bucket }}",
+        "fileName": "=audio.{{ $binary.data.fileExtension }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        840,
+        140
+      ],
+      "id": "6839edcb-7101-456a-864e-22886a01beab",
+      "name": "S3",
+      "credentials": {
+        "s3": {
+          "id": "ZtHnpJtT8XykfVJF",
+          "name": "S3 account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6ae95eb7-f008-44c1-8ba1-59956de983a0",
+              "name": "AudioLink",
+              "value": "={{ $('Set idea1').item.json.s3Url }}/{{ $('Set idea1').item.json.bucket }}/audio.mpga",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1040,
+        140
+      ],
+      "id": "eebadbb4-35c1-48ab-92c8-aeafde35421a",
+      "name": "Audio Link"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "prompt": "=\"{{ $json.prompt }} Ninja Aesthetic dark cyberpunk style without text\"",
+        "options": {
+          "size": "1024x1792",
+          "returnImageUrls": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.7,
+      "position": [
+        2460,
+        100
+      ],
+      "id": "7747d966-c68d-4bf3-b0cc-4e04a3f37785",
+      "name": "DALL-E",
+      "credentials": {
+        "openAiApi": {
+          "id": "S1zpps4U57o1WLOR",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        2680,
+        100
+      ],
+      "id": "95b57e39-967e-4af1-8033-12b28ea3c3d2",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "url",
+              "renameField": true,
+              "outputFieldName": "guid"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        3020,
+        100
+      ],
+      "id": "092888d6-fa26-4a09-8a63-d8c2e5d69a15",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucketName": "={{ $('Set idea1').item.json.bucket }}",
+        "fileName": "={{ $binary.data.fileName }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        3820,
+        100
+      ],
+      "id": "5d1b1644-ae4b-4198-b962-a73722a5ed30",
+      "name": "S31",
+      "credentials": {
+        "s3": {
+          "id": "ZtHnpJtT8XykfVJF",
+          "name": "S3 account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6ae95eb7-f008-44c1-8ba1-59956de983a0",
+              "name": "AudioLink",
+              "value": "={{ $('Set idea1').item.json.s3Url }}/{{ $('Set idea1').item.json.bucket }}/file.txt",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4020,
+        100
+      ],
+      "id": "0c2c0fbc-b907-4017-b2b8-490423dee236",
+      "name": "Subs Link"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.elevenlabs.io/v1/text-to-speech/{{ $('Set idea1').item.json.VoiceId }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "xi-api-key",
+              "value": "={{ $('Set idea1').item.json.ElevenApiKey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"text\": \"{{ $json.output.replace(/\\n/g, '\\\\n').replace(/\\\"/g, '\\\\\\\\\"').replace(/\\*/g, '').replace(/\\s+/g, ' ').trim() }}\",\n    \"model_id\": \"eleven_multilingual_v2\",\n     \"output_format\":\"mp3_44100_128\",\n    \"voice_settings\": {\n        \"stability\": 0.5,\n        \"similarity_boost\": 0.5\n    }\n}",
+        "options": {}
+      },
+      "id": "b42370ee-edfe-4ec1-a9c0-f39b185c4550",
+      "name": "ElevenLabs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        620,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucketName": "={{ $('Set idea1').item.json.bucket }}",
+        "fileName": "={{ $binary.data.fileName }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        6220,
+        60
+      ],
+      "id": "43f3969e-8e66-4839-9bad-ff0b2aacee87",
+      "name": "S32",
+      "credentials": {
+        "s3": {
+          "id": "ZtHnpJtT8XykfVJF",
+          "name": "S3 account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "629ab86b-932c-4648-a940-a2d6be4aa790",
+              "name": "message.content",
+              "value": "={{ $json.srt.replaceAll(\"```\",\"\") }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d0544497-12a0-4dfa-aa3e-407acc3751a1",
+      "name": "Edit Fields2",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3400,
+        100
+      ]
+    }
+  ],
+  "pinData": {
+    "When clicking ‘Test workflow’": [
+      {
+        "json": {}
+      }
+    ]
+  },
+  "connections": {
+    "Set idea1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "ElevenLabs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "GeraPromptsImagens1",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Auto-fixing Output Parse1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Auto-fixing Output Parse1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auto-fixing Output Parse1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "GeraPromptsImagens1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GeraPromptsImagens1": {
+      "main": [
+        [
+          {
+            "node": "SeparaPrompts1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SeparaPrompts1": {
+      "main": [
+        [
+          {
+            "node": "DALL-E",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Test workflow’": {
+      "main": [
+        [
+          {
+            "node": "Set idea1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File1": {
+      "main": [
+        [
+          {
+            "node": "S31",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Command5": {
+      "main": [
+        [
+          {
+            "node": "GeraPromptsImagens1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code7": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code4": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "Code6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code6": {
+      "main": [
+        [
+          {
+            "node": "Execute Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI3": {
+      "main": [
+        [
+          {
+            "node": "Code4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Command": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "S3": {
+      "main": [
+        [
+          {
+            "node": "Audio Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audio Link": {
+      "main": [
+        [
+          {
+            "node": "Execute Command5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DALL-E": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Code7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "S31": {
+      "main": [
+        [
+          {
+            "node": "Subs Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subs Link": {
+      "main": [
+        [
+          {
+            "node": "OpenAI3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ElevenLabs": {
+      "main": [
+        [
+          {
+            "node": "S3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        []
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Convert to File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b7583493-109c-4546-a734-3b5bf4df08bf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b2b5b6d0be1f5de4d03e2cb5edd7d4eb64cacd6f240be3360c36f8bf0a18f0a6"
+  },
+  "id": "6QswKzV6gQPOUrfO",
+  "tags": [
+    {
+      "createdAt": "2025-02-11T19:25:55.664Z",
+      "updatedAt": "2025-02-11T19:25:55.664Z",
+      "id": "0RlQcwCVuh4R4sIM",
+      "name": "🥷🏼 Ninja Automações"
+    }
+  ]
+}

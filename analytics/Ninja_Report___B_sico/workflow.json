@@ -1,0 +1,336 @@
+{
+  "name": "Ninja Report | Básico",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "daysInterval": "={{ 1 }}",
+              "triggerAtHour": "={{ 7 }}",
+              "triggerAtMinute": "={{ 10 }}"
+            }
+          ]
+        }
+      },
+      "id": "c26d8cef-cf10-4e01-b42d-b1e5c100f6e8",
+      "name": "Gatilho por Horário",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -160,
+        -520
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Gere um relatório curto e intuitivo sobre os anuncios abaixo, otimize para vizualizaçao no Whatsapp:\n\n\n\n{{ JSON.stringify($json.data) }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        920,
+        -500
+      ],
+      "id": "a2da5dc2-63ae-4758-90d6-31d93882933c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        900,
+        -280
+      ],
+      "id": "a8975950-89e9-4946-8bbb-ac2acf9168a5",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "S1zpps4U57o1WLOR",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Variáveis').item.json.baseUrl }}/message/sendText/{{ $('Variáveis').item.json.instance }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Variáveis').item.json.apikey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $('Variáveis').item.json.sender }}\",\n  \"text\": \"{{ $json.output }}\",\n  \"linkPreview\": false\n}\n",
+        "options": {}
+      },
+      "id": "7051da9f-5383-4bf2-af52-d7888ac686df",
+      "name": "Enviar Mensagem WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1400,
+        -500
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "22f6820c-81c2-4cb4-8160-3bc4bbf1f466",
+              "name": "baseUrl",
+              "value": "=",
+              "type": "string"
+            },
+            {
+              "id": "f609d7fb-a996-431a-acc7-a0e90cf23b07",
+              "name": "apikey",
+              "value": "=",
+              "type": "string"
+            },
+            {
+              "id": "5feb35fb-5cec-4ba9-be2a-81fade540e62",
+              "name": "instance",
+              "value": "=",
+              "type": "string"
+            },
+            {
+              "id": "d51de375-670b-492f-85c1-299e0e869864",
+              "name": "phone",
+              "value": "=",
+              "type": "string"
+            },
+            {
+              "id": "be5db1a8-8010-4e0a-ac2b-24f013a31fb0",
+              "name": "IdContaAnuncios",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "11d89d0b-f05c-4394-9b7a-555f5f100d7f",
+      "name": "Variáveis",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        160,
+        -520
+      ],
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "content": "## Variáveis do Fluxo\n\n### - baseUrl : Url da Evolution API\n### - apikey: Chave da Evolution API\n### - instance: instancia da Evolution API\n### - phone: Whatsapp para envio do relatório\n### - IdContaAnuncios: Id da conta de anuncios",
+        "height": 440,
+        "width": 420,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        20,
+        -800
+      ],
+      "id": "19ec0fa2-3820-4dc2-bab6-99f9bc7cf526",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Dados da Meta\n\n### - fields: campos dos anúncios\n### - date_preset: periodo do relatório\n### - level: nivel de detalhe do relatório\n\n\n\nPara mais campos consultar: https://developers.facebook.com/docs/marketing-api/reference/ad-account/insights",
+        "height": 440,
+        "width": 380,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        460,
+        -800
+      ],
+      "id": "83097e26-a341-42e4-9531-4f2c409f4acb",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "graphApiVersion": "v21.0",
+        "node": "=act_{{ $json.IdContaAnuncios }}",
+        "edge": "insights",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "fields",
+                "value": "=campaign_id,\ncampaign_name,\nadset_id,\nadset_name,\nad_id,\nad_name,\nspend,\nimpressions,\nclicks,\ncpc,\ncpm,\ncpp,\nctr,\nobjective,\nreach,\nactions"
+              },
+              {
+                "name": "date_preset",
+                "value": "last_14d"
+              },
+              {
+                "name": "level",
+                "value": "campaign"
+              }
+            ]
+          }
+        }
+      },
+      "id": "6610662b-472c-484f-ad32-488efc962f17",
+      "name": "Buscar Dados no Meta",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "position": [
+        600,
+        -500
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "zaUkRiNJdywD5wuJ",
+          "name": "Facebook Graph account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Agente de IA\n\n### Responsável por criar o relatório\n### Ajuste o prompt de acordo com a sua operação",
+        "height": 480,
+        "width": 400,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        860,
+        -800
+      ],
+      "id": "5fca8724-a37c-473c-8b8c-c66c696c5978",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Envio do relatório \n",
+        "height": 280,
+        "width": 340,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        -600
+      ],
+      "id": "9db6f0c7-155e-4620-a2e6-8241340a19fa",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "```\n███▄▄▄▄    ▄█  ███▄▄▄▄        ▄█    ▄████████ \n███▀▀▀██▄ ███  ███▀▀▀██▄     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███ ▀███████████ \n███   ███ ███  ███   ███     ███   ███    ███ \n███   ███ ███  ███   ███     ███   ███    ███ \n ▀█   █▀  █▀    ▀█   █▀  █▄ ▄███   ███    █▀  \n                         ▀▀▀▀▀▀               \n```",
+        "height": 200,
+        "width": 540,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        380,
+        -1060
+      ],
+      "id": "7619dc6c-01c3-4d1a-98c3-729e0fd71714",
+      "name": "Sticky Note5"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gatilho por Horário": {
+      "main": [
+        [
+          {
+            "node": "Variáveis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Enviar Mensagem WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Variáveis": {
+      "main": [
+        [
+          {
+            "node": "Buscar Dados no Meta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Dados no Meta": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "394d1ade-1898-41e2-ae6c-bbf0c55afade",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b2b5b6d0be1f5de4d03e2cb5edd7d4eb64cacd6f240be3360c36f8bf0a18f0a6"
+  },
+  "id": "1MDj2Mi0zkOZR0Ll",
+  "tags": [
+    {
+      "createdAt": "2025-02-11T19:25:55.664Z",
+      "updatedAt": "2025-02-11T19:25:55.664Z",
+      "id": "0RlQcwCVuh4R4sIM",
+      "name": "🥷🏼 Ninja Automações"
+    }
+  ]
+}

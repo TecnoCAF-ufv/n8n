@@ -1,0 +1,1165 @@
+{
+  "name": "Evolution disparo em massa",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $('Verificar Whatsapp').item.json[\"exists\"] }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "b814fb4b-8206-40de-abca-edd7101234f0",
+      "name": "é Whatsapp?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        3520,
+        1920
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Trocando as API",
+        "height": 270.57506361323146,
+        "width": 648.192484762412
+      },
+      "id": "43a727a1-898d-4866-a335-23d937025677",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2620,
+        1840
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Troca de mensagem aleatória",
+        "height": 742.8325218454739,
+        "width": 423.91763812454303
+      },
+      "id": "2a9d048a-bf65-4c49-bdf4-e85375a9008d",
+      "name": "Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3940,
+        1580
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "limit",
+        "maxItems": "={{ $node['variaveis'].json[\"limite_de_envio\"] }}"
+      },
+      "id": "e3000dcd-a358-4132-ad4e-0c37830df1c4",
+      "name": "Limitar Quantidade de envio",
+      "type": "n8n-nodes-base.itemLists",
+      "typeVersion": 1,
+      "position": [
+        1840,
+        1900
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "planilha_id"
+            },
+            {
+              "name": "planilha_aba_telefones"
+            },
+            {
+              "name": "planilha_aba_api"
+            }
+          ],
+          "number": [
+            {
+              "name": "limite_de_envio",
+              "value": 1000
+            },
+            {
+              "name": "horario_limite",
+              "value": 18
+            },
+            {
+              "name": "delay entre mensagens",
+              "value": 40
+            },
+            {
+              "name": "quantidade de mensagem para delay extra",
+              "value": 50
+            },
+            {
+              "name": "duração do delay extra",
+              "value": 600
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "30f0b2c6-2573-4f76-8f24-e31fc6c447e0",
+      "name": "variaveis",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        1420,
+        1900
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"planilha_id\"] }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"planilha_aba_telefones\"] }}",
+          "mode": "id"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "=Status"
+            }
+          ]
+        },
+        "options": {
+          "returnAllMatches": "returnAllMatches"
+        }
+      },
+      "id": "7c32177a-b4d5-4fbb-a0c6-7888cb1a4dec",
+      "name": "Ler telefones - Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        1640,
+        1900
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eDOsaOVJTCZ2s4fW",
+          "name": "Google Sheets - Maicon Ramos"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Altere Aqui",
+        "height": 229.88892407834777,
+        "width": 198.84997313450503
+      },
+      "id": "a326f45b-da03-47c0-aeda-7279ae638b57",
+      "name": "Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1380,
+        1820
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"planilha_id\"] }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"planilha_aba_api\"] }}",
+          "mode": "id"
+        },
+        "options": {
+          "returnAllMatches": "returnAllMatches"
+        }
+      },
+      "id": "b2fa3874-5115-4c43-bee0-ad4fc49bfd90",
+      "name": "Ler API - Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        2680,
+        1920
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eDOsaOVJTCZ2s4fW",
+          "name": "Google Sheets - Maicon Ramos"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sort",
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "Envios"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5cdc9b95-6159-46e8-ac90-72f827b7ca3f",
+      "name": "Classificar API com Menos Envio",
+      "type": "n8n-nodes-base.itemLists",
+      "typeVersion": 3,
+      "position": [
+        2900,
+        1920
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Escolher API').item.json[\"API endpoint\"] }}/chat/whatsappNumbers/{{ $('Escolher API').item.json[\"Instância\"] }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Escolher API').item.json[\"API Key\"] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"numbers\": [\n    \"{{ $node['Repetir'].json[\"Telefone\"] }}\"\n  ]\n}",
+        "options": {}
+      },
+      "id": "ab85f0c5-bc24-4523-871c-a807563caac2",
+      "name": "Verificar Whatsapp",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        3360,
+        1920
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"planilha_id\"] }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"planilha_aba_telefones\"] }}",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "={{ $node['Verificar Whatsapp'].json[\"exists\"] == false ? 'NÚMERO INVÁLIDO' : $json[\"statusCode\"] == '201' ? 'ENVIADO' : 'ERRO' }}",
+            "row_number": "={{ $node['Repetir'].json[\"row_number\"] }}",
+            "API": "={{ $node['Escolher API'].json[\"Instância\"] }}",
+            "Data do envio": "={{new Date().toLocaleDateString(\"pt-BR\", {timeZone: 'America/Sao_Paulo', hour12: false, hour: '2-digit', year: 'numeric', month: '2-digit', day: '2-digit', minute:'2-digit', second: '2-digit'}).replace(',','')}}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Telefone",
+              "displayName": "Telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "API",
+              "displayName": "API",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Data do envio",
+              "displayName": "Data do envio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "57e424da-681c-4db7-9733-30ab837a81c4",
+      "name": "Atualizar planilha com envio",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        4460,
+        1940
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eDOsaOVJTCZ2s4fW",
+          "name": "Google Sheets - Maicon Ramos"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Verificando Whatsapp",
+        "height": 270.57506361323146,
+        "width": 362.585508018226
+      },
+      "id": "f64ac341-52a5-4799-a60b-3891685ef4c0",
+      "name": "Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3320,
+        1840
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"planilha_id\"] }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"planilha_aba_api\"] }}",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Instância": "={{ $('Classificar API com Menos Envio').item.json[\"Instância\"] }}",
+            "Envios": "={{ parseInt($('Classificar API com Menos Envio').item.json[\"Envios\"]) +1  }}",
+            "API endpoint": "={{ $('Classificar API com Menos Envio').item.json[\"API endpoint\"] }}",
+            "API Key": "={{ $('Classificar API com Menos Envio').item.json[\"API Key\"] }}"
+          },
+          "matchingColumns": [
+            "Instância"
+          ],
+          "schema": [
+            {
+              "id": "API endpoint",
+              "displayName": "API endpoint",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Instância",
+              "displayName": "Instância",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "API Key",
+              "displayName": "API Key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Envios",
+              "displayName": "Envios",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f6a51306-0ab4-4d83-b2d9-f50e1725f6a9",
+      "name": "Escolher API",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        3120,
+        1920
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eDOsaOVJTCZ2s4fW",
+          "name": "Google Sheets - Maicon Ramos"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Tutorial\n1 - Duplique a [planilha](https://docs.google.com/spreadsheets/d/1B1zIE1FkAmL75hBz1Ssxa3BJcuysohgK8ByyWurX-U0/edit#gid=0) , clicando em **Arquivos** - **Fazer uma cópia**\n2 - Preencha corretamente a planilha\n3 - Preencha corretamente o node variaveis\n4 - Personalize as mensagens\n5 - Antes do disparo, sempre faça testes\n\n\n**NÃO FAÇA SPAM**, isso é chato 😪\n**NÃO USE SEU CHIP PRINCIPAL**, você sempre corre risco de ser banido ☠️",
+        "height": 230.27124646324384,
+        "width": 507.0557841674701,
+        "color": 4
+      },
+      "id": "cdb854db-7688-4181-b5ed-d9b61bdc4f34",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1220,
+        1440
+      ]
+    },
+    {
+      "parameters": {
+        "amount": "={{ (parseInt($node['Repetir'].context[\"currentRunIndex\"]) + 1) % $node['variaveis'].json[\"quantidade de mensagem para delay extra\"] == 0 ? $node['variaveis'].json[\"duração do delay extra\"] : $node['variaveis'].json[\"delay entre mensagens\"] }}",
+        "unit": "seconds"
+      },
+      "id": "17f0a526-0251-4c87-844f-079a5133516a",
+      "name": "Aguarde o Intervalo",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [
+        4460,
+        2180
+      ],
+      "webhookId": "3324084b-9653-4818-a727-c773c0c208b3"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"planilha_id\"] }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $node['variaveis'].json[\"planilha_aba_telefones\"] }}",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $('Repetir').item.json[\"row_number\"] }}",
+            "Status": "ENVIANDO"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Telefone",
+              "displayName": "Telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "API",
+              "displayName": "API",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Data do envio",
+              "displayName": "Data do envio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "45d81f76-c4a5-4e99-bc74-1173da2b8d59",
+      "name": "Atualizar status enviando",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        2480,
+        1920
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eDOsaOVJTCZ2s4fW",
+          "name": "Google Sheets - Maicon Ramos"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "disparador-whatsapp",
+        "options": {}
+      },
+      "id": "14ba0b8f-8c5a-4c23-a0c6-c462345ab94d",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        1220,
+        2080
+      ],
+      "webhookId": "49c29937-2542-4cd2-a859-06bc18cc84bd",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "value1": "={{parseInt(Math.random()*4)}}",
+        "rules": {
+          "rules": [
+            {
+              "operation": "equal"
+            },
+            {
+              "operation": "equal",
+              "value2": 1,
+              "output": 1
+            },
+            {
+              "operation": "equal",
+              "value2": 2,
+              "output": 2
+            },
+            {
+              "operation": "equal",
+              "value2": 3,
+              "output": 3
+            }
+          ]
+        }
+      },
+      "id": "8000ad27-f224-414e-87d0-964ac837fca9",
+      "name": "Randomizar Mensagem",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        3760,
+        1840
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "8a1fbb84-a947-4392-ae8f-14bd91201886",
+      "name": "Repetir",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2040,
+        1900
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "29088bc4-bc09-4310-8ff1-63eff8193550",
+      "name": "Concluído",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2440,
+        1680
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node['Escolher API'].json[\"API endpoint\"] }}/message/sendText/{{ $node['Escolher API'].json[\"Instância\"] }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $node['Escolher API'].json[\"API Key\"] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $node['Verificar Whatsapp'].json[\"jid\"] }}"
+            },
+            {
+              "name": "textMessage.text",
+              "value": "=Olá {{ $node['Repetir'].json.Nome }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "d6c69f40-d827-4372-93e1-879071ee29d6",
+      "name": "Opção de Mensagem 1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        4080,
+        1680
+      ],
+      "typeVersion": 4.1,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node['Escolher API'].json[\"API endpoint\"] }}/message/sendText/{{ $node['Escolher API'].json[\"Instância\"] }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $node['Escolher API'].json[\"API Key\"] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $node['Verificar Whatsapp'].json[\"jid\"] }}"
+            },
+            {
+              "name": "textMessage.text",
+              "value": "=Como vai {{ $node['Repetir'].json.Nome }}?"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "8c4ead4c-20b5-41c3-b360-1c5334c4b79b",
+      "name": "Opção de Mensagem 2",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        4080,
+        1840
+      ],
+      "typeVersion": 4.1,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node['Escolher API'].json[\"API endpoint\"] }}/message/sendText/{{ $node['Escolher API'].json[\"Instância\"] }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $node['Escolher API'].json[\"API Key\"] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $node['Verificar Whatsapp'].json[\"jid\"] }}"
+            },
+            {
+              "name": "textMessage.text",
+              "value": "=Oi {{ $node['Repetir'].json.Nome }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "6a116efa-95bf-440d-b66b-a07936bbaf3e",
+      "name": "Opção de Mensagem 3",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        4080,
+        2000
+      ],
+      "typeVersion": 4.1,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node['Escolher API'].json[\"API endpoint\"] }}/message/sendText/{{ $node['Escolher API'].json[\"Instância\"] }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $node['Escolher API'].json[\"API Key\"] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $node['Verificar Whatsapp'].json[\"jid\"] }}"
+            },
+            {
+              "name": "textMessage.text",
+              "value": "=Eai {{ $node['Repetir'].json.Nome }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "7010ee7f-7130-4702-a3dc-07cfe868e009",
+      "name": "Opção de Mensagem 4",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        4080,
+        2160
+      ],
+      "typeVersion": 4.1,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "id": "b3e52fb0-f3c5-470b-9a3a-1060f85e9edb",
+      "name": "Executar",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        1220,
+        1900
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "11c6f7aa-c54a-4613-a9d9-82886198b797",
+      "name": "Temporizador",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        1220,
+        1720
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{$now.hour}}",
+              "operation": "largerEqual",
+              "value2": "={{ $node['variaveis'].json.horario_limite }}"
+            }
+          ]
+        }
+      },
+      "id": "62f923f1-68b2-4308-8945-97cffb372c56",
+      "name": "Passou do horário de envio?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        2260,
+        1900
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "é Whatsapp?": {
+      "main": [
+        [
+          {
+            "node": "Randomizar Mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Atualizar planilha com envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "variaveis": {
+      "main": [
+        [
+          {
+            "node": "Ler telefones - Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler telefones - Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Limitar Quantidade de envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler API - Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Classificar API com Menos Envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classificar API com Menos Envio": {
+      "main": [
+        [
+          {
+            "node": "Escolher API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar Whatsapp": {
+      "main": [
+        [
+          {
+            "node": "é Whatsapp?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar planilha com envio": {
+      "main": [
+        [
+          {
+            "node": "Aguarde o Intervalo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escolher API": {
+      "main": [
+        [
+          {
+            "node": "Verificar Whatsapp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar status enviando": {
+      "main": [
+        [
+          {
+            "node": "Ler API - Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Randomizar Mensagem": {
+      "main": [
+        [
+          {
+            "node": "Opção de Mensagem 1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Opção de Mensagem 2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Opção de Mensagem 3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Opção de Mensagem 4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Repetir": {
+      "main": [
+        [
+          {
+            "node": "Concluído",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Passou do horário de envio?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limitar Quantidade de envio": {
+      "main": [
+        [
+          {
+            "node": "Repetir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Opção de Mensagem 1": {
+      "main": [
+        [
+          {
+            "node": "Atualizar planilha com envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Opção de Mensagem 2": {
+      "main": [
+        [
+          {
+            "node": "Atualizar planilha com envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Opção de Mensagem 3": {
+      "main": [
+        [
+          {
+            "node": "Atualizar planilha com envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Opção de Mensagem 4": {
+      "main": [
+        [
+          {
+            "node": "Atualizar planilha com envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Executar": {
+      "main": [
+        [
+          {
+            "node": "variaveis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aguarde o Intervalo": {
+      "main": [
+        [
+          {
+            "node": "Repetir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Passou do horário de envio?": {
+      "main": [
+        [
+          {
+            "node": "Concluído",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Atualizar status enviando",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "65bf5d92-f64e-4869-9900-b862ab96ed82",
+  "id": "dLIvuhwKooJDIW3I",
+  "meta": {
+    "instanceId": "4f77dda041071057d6d47972b65c686dbee288ac198bc3d7d790a27075347603"
+  },
+  "tags": [
+    {
+      "createdAt": "2023-09-15T19:52:01.793Z",
+      "updatedAt": "2023-09-15T19:52:01.793Z",
+      "id": "pHZNXyNshgfCy0jl",
+      "name": "Whatsapp"
+    }
+  ]
+}

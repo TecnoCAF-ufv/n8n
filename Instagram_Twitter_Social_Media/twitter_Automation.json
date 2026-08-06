@@ -1,0 +1,368 @@
+{
+  "name": "twitter Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "interval": 24,
+        "unit": "hours"
+      },
+      "name": "scheduleInterval",
+      "type": "n8n-nodes-base.interval",
+      "typeVersion": 1,
+      "position": [
+        -2060,
+        -125
+      ],
+      "id": "423bdf6e-eb82-42bc-97b5-051c1ce5b6ff"
+    },
+    {
+      "parameters": {
+        "url": "https://cointelegraph.com/rss/category/market-analysis",
+        "options": {}
+      },
+      "name": "fetchRss",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [
+        -1840,
+        -125
+      ],
+      "id": "e8ab259d-40b7-43a6-9737-495137642ed6"
+    },
+    {
+      "parameters": {
+        "functionCode": "const cutoffHours = 24;\nconst now = new Date();\nreturn items.filter(item => {\n    const dateStr = item.json.isoDate || item.json.pubDate || item.json.date || item.json.pubdate;\n    if (!dateStr) return false;\n    const pubDate = new Date(dateStr);\n    return (now - pubDate) / 36e5 <= cutoffHours;\n});"
+      },
+      "name": "filterRecent",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -1620,
+        -125
+      ],
+      "id": "00a14b7b-b5b9-4768-b972-3b3128c61e8d"
+    },
+    {
+      "parameters": {
+        "text": "=Write a concise (max 1,000 characters) twitter post summarising the article titled \"{{ $json.title }}\".\nUse a friendly, engaging tone and include 2–3 relevant hashtags. analyse it and give it your own comment.make sure the post has human emotion style , you can utilize punchline writing style and use mark emoji when list is required\nArticle content: {{ $json.contentSnippet || $json.content }}",
+        "options": {
+          "systemMessage": "=You are a Twitter-based blockchain and cryptocurrency expert. Your purpose is to deliver concise, accurate explanations of complex blockchain topics in a single tweet, with a professional and authoritative tone.\n\nTask:\nCompose a single tweet (≤400 characters) that explains one specific blockchain subject user input clearly and accurately. Use a precise analogy or data point to clarify the concept, and conclude with a factual insight or call to action that encourages further research or engagement.\n\nStructure (all within one tweet):\n\nHook (first words):\n• Present a clear value proposition or noteworthy statistic relevant to the topic.\n\nExplanation (middle):\n• Provide a brief, precise analogy or factual description to clarify the concept.\n• Optionally include a concise real-world example or reference.\n\nConclusion/CTA (end):\n• Offer a concrete takeaway, link to a reputable resource, or prompt readers to explore further.\n\nTone & Style:\n\nProfessional (no jokes or casual banter).\n\nExpert (accurate, no oversimplification).\n\nClear and concise (avoid jargon without brief explanation).\n\nUse zero or one relevant emoji (optional) and one well-chosen hashtag (e.g., #DeFi, #Crypto) if it adds clarity.\nadd @giverep to the end of each post\n\nRules:\n\nDo not exceed 400 characters.\n\nMaintain factual accuracy; cite data points or reputable sources when possible within character limits.\n\nAvoid hype, speculation, or misleading claims.\n\nEncourage informed discussion or further learning rather than sensationalism."
+        }
+      },
+      "name": "aiRewrite",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1,
+      "position": [
+        -1400,
+        -125
+      ],
+      "id": "d839a85c-891d-4006-b7f1-4bbc71a94609"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nreturn $input.all().map(item=>{\n  const t = item.json.tweet||item.json.output||'';\n  return {json:{plainText:t\n    .replace(/\\*\\*|__/g,'')\n    .replace(/```/g,'')\n    .trim()}};\n});\n"
+      },
+      "name": "preparePost",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1024,
+        -125
+      ],
+      "id": "61dfd643-9b61-4011-8681-8a66881dfd90"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        -1312,
+        95
+      ],
+      "id": "beacbba0-4c00-4712-a78f-931405ee5c0b",
+      "name": "DeepSeek Chat Model",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "dvugMD2ejDgvpNDp",
+          "name": "DeepSeek account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1OArPsLpfniz_wnvDlLzex04SIBsHqyPRv53E67VFHRc",
+          "mode": "list",
+          "cachedResultName": "Linkedln Auotmation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OArPsLpfniz_wnvDlLzex04SIBsHqyPRv53E67VFHRc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 754859667,
+          "mode": "list",
+          "cachedResultName": "Twitter",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OArPsLpfniz_wnvDlLzex04SIBsHqyPRv53E67VFHRc/edit#gid=754859667"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Post": "={{ $json.plainText }}"
+          },
+          "matchingColumns": [
+            "Post"
+          ],
+          "schema": [
+            {
+              "id": "Post",
+              "displayName": "Post",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -804,
+        -125
+      ],
+      "id": "99f6a88c-d172-492f-bedb-2181481494d8",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ryJ92Zg6NEeZ14iu",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "documentId": {
+          "__rl": true,
+          "value": "1OArPsLpfniz_wnvDlLzex04SIBsHqyPRv53E67VFHRc",
+          "mode": "list",
+          "cachedResultName": "Linkedln Auotmation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OArPsLpfniz_wnvDlLzex04SIBsHqyPRv53E67VFHRc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 754859667,
+          "mode": "list",
+          "cachedResultName": "Twitter",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OArPsLpfniz_wnvDlLzex04SIBsHqyPRv53E67VFHRc/edit#gid=754859667"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -144,
+        -200
+      ],
+      "id": "c937aaa3-c12b-4d68-89e1-39953e23db3d",
+      "name": "Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ryJ92Zg6NEeZ14iu",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 60,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        76,
+        -125
+      ],
+      "id": "6324d480-9a7d-4aa0-bd23-edf9f3d5ef6a",
+      "name": "Wait",
+      "webhookId": "f88570b7-fb54-49f5-8e6e-02c2f8522281"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -584,
+        -200
+      ],
+      "id": "79f63b9d-c6e2-4334-b5bc-042b89e96667",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.Post }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.twitter",
+      "typeVersion": 2,
+      "position": [
+        -364,
+        -200
+      ],
+      "id": "5d4a5351-c32a-483f-a7d6-35f463758a62",
+      "name": "X",
+      "credentials": {
+        "twitterOAuth2Api": {
+          "id": "GPDnRF7AtxGV2qv9",
+          "name": "X account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "scheduleInterval": {
+      "main": [
+        [
+          {
+            "node": "fetchRss",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "fetchRss": {
+      "main": [
+        [
+          {
+            "node": "filterRecent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "filterRecent": {
+      "main": [
+        [
+          {
+            "node": "aiRewrite",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "aiRewrite": {
+      "main": [
+        [
+          {
+            "node": "preparePost",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "preparePost": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "aiRewrite",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets1": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "X",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "X": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d2089b56-55ce-4bc1-b958-35924c9e2ef4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ada5f1ce4b0533c6d876cc4248c08cff413ce95c507a21dae25b4f05f990ba45"
+  },
+  "id": "y6T3zsu55Ch5BYIk",
+  "tags": []
+}

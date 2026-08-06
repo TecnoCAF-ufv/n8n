@@ -1,0 +1,415 @@
+{
+  "name": "Relatório Simples por Campanha",
+  "nodes": [
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "code",
+        "options": {}
+      },
+      "id": "cd12abb8-7c03-462f-9812-f5c7f096da0c",
+      "name": "Aggregate",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        540,
+        480
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "1d12ca61-b420-43dd-9be1-bfdcc368b8cd",
+      "name": "Inicio",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        -800,
+        380
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "graphApiVersion": "v20.0",
+        "node": "=act_{{ $json.id_conta_anuncio }}",
+        "edge": "insights",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "time_increment",
+                "value": "1"
+              },
+              {
+                "name": "level",
+                "value": "campaign"
+              },
+              {
+                "name": "time_range",
+                "value": "={\n  \"since\":\"{{ $json.data_inicial }}\",\n  \"until\":\"{{ $json.data_final }}\"\n}"
+              },
+              {
+                "name": "fields",
+                "value": "=campaign_id,\ncampaign_name,\nadset_id,\nadset_name,\nad_id,\nad_name,\nspend,\nimpressions,\nclicks,\ncpc,\ncpm,\ncpp,\nctr,\nobjective,\nreach,\nfrequency,\nactions"
+              },
+              {
+                "name": "limit",
+                "value": "3000"
+              }
+            ]
+          }
+        }
+      },
+      "id": "70ffebf5-4c56-4a66-8188-29d9561a935c",
+      "name": "Ads por periodo",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "position": [
+        -340,
+        380
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "2yaTMAozVkadJRYb",
+          "name": "Facebook Graph account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\"use strict\";\nfunction aggregateCampaignsByCampaignName(campaigns, action_type) {\n    const campaignMap = {};\n    campaigns.forEach((campaign) => {\n        if (parseFloat(campaign.spend) > 0) {\n            const campaignName = campaign.campaign_name;\n            if (!campaignMap[campaignName]) {\n                campaignMap[campaignName] = {\n                    spend: 0,\n                    impressions: 0,\n                    clicks: 0,\n                    reach: 0,\n                    frequency: [],\n                    cpc: [],\n                    cpm: [],\n                    ctr: [],\n                    actions: {},\n                    count: 0\n                };\n            }\n            campaignMap[campaignName].spend += parseFloat(campaign.spend);\n            campaignMap[campaignName].impressions += parseInt(campaign.impressions, 10);\n            campaignMap[campaignName].clicks += parseInt(campaign.clicks, 10);\n            campaignMap[campaignName].reach += parseInt(campaign.reach, 10);\n            campaignMap[campaignName].cpc.push(parseInt(campaign.clicks, 10) === 0 ? 0 : parseFloat(campaign.cpc));\n            campaignMap[campaignName].frequency.push(parseFloat(campaign.frequency));\n            campaignMap[campaignName].cpm.push(parseFloat(campaign.cpm));\n            campaignMap[campaignName].ctr.push(parseFloat(campaign.ctr));\n\n            if (campaign.actions) {\n                const linkClick = campaign.actions.find(a => a.action_type === \"link_click\");\n                if (linkClick) {\n                    campaignMap[campaignName].actions[\"link_click\"] = (campaignMap[campaignName].actions[\"link_click\"] || 0) + Number(linkClick.value);\n                } else {\n                    campaignMap[campaignName].actions[\"link_click\"] = campaignMap[campaignName].actions[\"link_click\"] || 0;\n                }\n\n                const targetAction = campaign.actions.find(a => a.action_type === action_type);\n                if (targetAction) {\n                    campaignMap[campaignName].actions[action_type] = (campaignMap[campaignName].actions[action_type] || 0) + Number(targetAction.value);\n                } else {\n                    campaignMap[campaignName].actions[action_type] = campaignMap[campaignName].actions[action_type] || 0;\n                }\n            } else {\n                campaignMap[campaignName].actions[\"link_click\"] = campaignMap[campaignName].actions[\"link_click\"] || 0;\n                campaignMap[campaignName].actions[action_type] = campaignMap[campaignName].actions[action_type] || 0;\n            }\n\n            campaignMap[campaignName].count++;\n        }\n    });\n\n    return Object.keys(campaignMap).map((campaignName) => {\n        const data = campaignMap[campaignName];\n        const aggregatedActions = Object.keys(data.actions).map((type) => ({\n            action_type: type,\n            value: data.actions[type]\n        }));\n\n        const linkClicks = data.actions[\"link_click\"] || 0;\n        const targetAction = aggregatedActions.find(a => a.action_type === action_type) || { action_type: action_type, value: 0 };\n\n        return {\n            campaign_name: campaignName,\n            spend: data.spend,\n            impressions: data.impressions,\n            clicks: linkClicks,\n            reach: data.reach,\n            cpc: linkClicks === 0 ? 0 : data.spend / linkClicks,\n            cpm: (data.impressions === 0 ? 0 : data.spend / data.impressions) * 1000,\n            ctr: (data.impressions === 0 ? 0 : linkClicks / data.impressions) * 100,\n            frequency: data.reach === 0 ? 0 : data.impressions / data.reach,\n            cpv: action_type === $node[\"Dados Iniciais\"].json[\"action_type\"] ? (targetAction.value === 0 ? 0 : data.spend / targetAction.value) : undefined,\n            action: targetAction\n        };\n    });\n}\n\nreturn aggregateCampaignsByCampaignName($input.all()[0].json.data, $node[\"Dados Iniciais\"].json[\"action_type\"]);\n"
+      },
+      "id": "a9e1968c-b984-4b46-a32b-72855f21bde1",
+      "name": "Agrupa Dados por Criativo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2196923c-850b-43fa-ac34-f6232b9c60e1",
+              "name": "Criativo",
+              "value": "=Campanha - {{ $json.campaign_name }}",
+              "type": "string"
+            },
+            {
+              "id": "d84334d4-d275-4d57-9b13-79b19bb19186",
+              "name": "Investimento",
+              "value": "=Investimento - R${{ Number($json.spend).toFixed(2).replace('.', ',') }}",
+              "type": "string"
+            },
+            {
+              "id": "803fc99d-c783-412a-89cb-bfd7bf274a22",
+              "name": "impressoes",
+              "value": "=Impressões - {{ $json.impressions }}",
+              "type": "string"
+            },
+            {
+              "id": "b0cba824-3a5d-461d-a58e-ba5b1e690e8d",
+              "name": "clicks",
+              "value": "=Clicks - {{ $json.clicks }}",
+              "type": "string"
+            },
+            {
+              "id": "d7fe4ebf-d0c3-4942-b8c9-cd1282306201",
+              "name": "cpc",
+              "value": "=CPC - R${{ Number($json.cpc).toFixed(2).replace('.', ',') }}",
+              "type": "string"
+            },
+            {
+              "id": "9f8ec3a9-1210-46a2-b335-8daa64456e87",
+              "name": "conversao",
+              "value": "=Conversões - {{ $json.action.value }}",
+              "type": "string"
+            },
+            {
+              "id": "d95411b8-fd09-4eee-8545-a6f27b904965",
+              "name": "cpv",
+              "value": "=Custo por conversão - R${{ Number($json.cpv).toFixed(2).replace('.', ',') }}",
+              "type": "string"
+            },
+            {
+              "id": "426dc39e-f4f6-4de3-8625-8273aa5c73f4",
+              "name": "alcance",
+              "value": "=Alcance - {{ $json.reach }}",
+              "type": "string"
+            },
+            {
+              "id": "1938ae94-2e57-4600-8b2d-89987cdbc9d1",
+              "name": "frequencia",
+              "value": "=Frequência - {{ $json.frequency.toFixed(2).replace('.', ',') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2fac7771-fd53-4707-ad0b-1fbf8f52298f",
+      "name": "Add Titulos",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        360,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cf5aee8d-062b-4c46-a97c-376ae751f946",
+              "name": "data_inicial",
+              "value": "={{$today.minus({days: 1}).toFormat('yyyy-MM-dd')}}",
+              "type": "string"
+            },
+            {
+              "id": "63ea1ad5-00b5-4733-b59e-644a91a68732",
+              "name": "data_final",
+              "value": "={{$today.minus({days: 0}).toFormat('yyyy-MM-dd')}}",
+              "type": "string"
+            },
+            {
+              "id": "690fbc7a-9f15-4f70-8eef-10aa12625d55",
+              "name": "id_conta_anuncio",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "315f2521-e074-43f0-8c33-6db61c9f57dd",
+              "name": "action_type",
+              "value": "purchase",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4e956186-5147-48aa-bf95-15a2fc092a7d",
+      "name": "Dados Iniciais",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -580,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Dados\n- Data Inicio\n- Data Final\n- Id Conta de Anúncios\n- Evento de Conversão",
+        "height": 355,
+        "color": 3
+      },
+      "id": "dc3280a9-f9f9-42ae-97f1-357ce7ca6568",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5537bf8d-d0a2-4720-8881-f93399d0a8e4",
+              "leftValue": "={{ $json.action.value }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "45f832d0-fe14-4e04-9e8d-a9d79acf652d",
+      "name": "Filtrar se teve Conversão",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        40,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Filtra campanhas com conversão",
+        "height": 323,
+        "width": 248,
+        "color": 5
+      },
+      "id": "736941ca-2be5-4ae2-8d10-e96044703e7e",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Monta Relatório\nAqui é só adicionar seu método preferido de envio depois do último node:\n- Email\n- Whatsapp\n- Telegram\n- Slack \n- Etc...",
+        "height": 461,
+        "width": 704,
+        "color": 4
+      },
+      "id": "8a177b65-ae3f-4647-88a0-75398b10b5c4",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const campaigns = items[0].json.code;\nlet emailContent = '';\n\ncampaigns.forEach(campaign => {\n    emailContent +=\n`${campaign.Criativo}\\n`;\n    emailContent += `${campaign.Investimento}\\n`;\n    emailContent += `${campaign.impressoes}\\n`;\n    emailContent += `${campaign.clicks}\\n`;\n    emailContent += `${campaign.cpc}\\n`;\n    emailContent += `${campaign.conversao}\\n`;\n    emailContent += `${campaign.cpv}\\n\\n`;\n    emailContent += `${campaign.alcance}\\n\\n`;\n    emailContent += `${campaign.frequencia}\\n\\n`;\n});\n\nreturn [{ json: { emailContent } }];\n"
+      },
+      "id": "540bd82b-7fcd-433e-9914-90dbcdc74e37",
+      "name": "Monta Relatório",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "content": "```\n███▄▄▄▄    ▄█  ███▄▄▄▄        ▄█    ▄████████ \n███▀▀▀██▄ ███  ███▀▀▀██▄     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███ ▀███████████ \n███   ███ ███  ███   ███     ███   ███    ███ \n███   ███ ███  ███   ███     ███   ███    ███ \n ▀█   █▀  █▀    ▀█   █▀  █▄ ▄███   ███    █▀  \n                         ▀▀▀▀▀▀               \n```",
+        "height": 200,
+        "width": 540,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -340,
+        -20
+      ],
+      "id": "9705da4b-5680-4980-b2ec-b342dd415e6b",
+      "name": "Sticky Note5"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Inicio": {
+      "main": [
+        [
+          {
+            "node": "Dados Iniciais",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ads por periodo": {
+      "main": [
+        [
+          {
+            "node": "Agrupa Dados por Criativo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Monta Relatório",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agrupa Dados por Criativo": {
+      "main": [
+        [
+          {
+            "node": "Filtrar se teve Conversão",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Titulos": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados Iniciais": {
+      "main": [
+        [
+          {
+            "node": "Ads por periodo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar se teve Conversão": {
+      "main": [
+        [
+          {
+            "node": "Add Titulos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Monta Relatório": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "92aad368-ab27-45a8-a92c-affe0bf6077f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b2b5b6d0be1f5de4d03e2cb5edd7d4eb64cacd6f240be3360c36f8bf0a18f0a6"
+  },
+  "id": "LrvqUQWWDdXSKFft",
+  "tags": [
+    {
+      "createdAt": "2025-02-11T19:25:55.664Z",
+      "updatedAt": "2025-02-11T19:25:55.664Z",
+      "id": "0RlQcwCVuh4R4sIM",
+      "name": "🥷🏼 Ninja Automações"
+    }
+  ]
+}

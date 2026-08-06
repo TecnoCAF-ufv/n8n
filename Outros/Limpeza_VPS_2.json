@@ -1,0 +1,236 @@
+{
+  "name": "Limpeza VPS",
+  "nodes": [
+    {
+      "parameters": {
+        "command": "docker system prune -a --force"
+      },
+      "id": "05ba7cbc-1f63-4a76-8c24-a85150a4cecb",
+      "name": "docker system prune -a",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        220
+      ],
+      "credentials": {
+        "sshPassword": {
+          "id": "geaoEmlLnHsZnSxH",
+          "name": "SSH Password account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "command": "echo \"CPU: $(top -bn1 | grep 'Cpu(s)' | sed 's/.*, *\\([0-9.]*\\)%* id.*/\\1/' | awk '{print 100 - $1\"%\"}'), MEMÓRIA: $(free -m | awk '/Mem:/ { printf(\"%.2f%\"), $3/$2 * 100 }'), HD: $(df -h / | awk 'NR==2 {print $5}')\""
+      },
+      "id": "4dcc54dd-4771-4476-9069-6e136a4f7688",
+      "name": "puxa os dados da vps1",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        220
+      ],
+      "credentials": {
+        "sshPassword": {
+          "id": "geaoEmlLnHsZnSxH",
+          "name": "SSH Password account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Limpeza de Sistema Docker\n\nCredenciais de Acesso SSH:\n**Host**: Ip da VPS\n**usarname**: usuario root\n**password**: senha root",
+        "height": 360,
+        "width": 420,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1000,
+        20
+      ],
+      "typeVersion": 1,
+      "id": "96f39a47-983f-4d1c-9a7f-445dca2bac2b",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "id": "f0e2a9bb-1bd3-4e1c-8f28-f4616dc74e84",
+      "name": "Schedule Trigger2",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        800,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "QC5f5zrvi7iydCGg",
+          "mode": "list",
+          "cachedResultName": "Send Push Notification"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "channel": "9f3bba8f-d813-4c34-8f20-a12647b071ab",
+            "notification": "=Limpeza concluída. Espaço recuperado: {{ $json.stdout.match(/Total reclaimed space: ([\\d.]+[A-Z]+)/)[1] }}",
+            "blockId": "VPS"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "channel",
+              "displayName": "channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "notification",
+              "displayName": "notification",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "blockId",
+              "displayName": "blockId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1520,
+        220
+      ],
+      "id": "99132d22-f8a1-4ae0-bc92-9e106af7b59f",
+      "name": "Execute Workflow1"
+    },
+    {
+      "parameters": {
+        "content": "## Agendamento\n- Está configurado para rodar todo dia a meia noite",
+        "height": 360,
+        "width": 260
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        20
+      ],
+      "id": "6f377e21-88e5-4698-9259-364676dd12be",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Envia Notificação\nAqui está configurado para usar o sub-fluxo do Pushinator, mas você pode adaptar como preferir",
+        "height": 360,
+        "width": 280,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        20
+      ],
+      "id": "18fa22e1-8ef5-45ac-aa7b-5ce20a2caeb1",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "```\n███▄▄▄▄    ▄█  ███▄▄▄▄        ▄█    ▄████████ \n███▀▀▀██▄ ███  ███▀▀▀██▄     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███ ▀███████████ \n███   ███ ███  ███   ███     ███   ███    ███ \n███   ███ ███  ███   ███     ███   ███    ███ \n ▀█   █▀  █▀    ▀█   █▀  █▄ ▄███   ███    █▀  \n                         ▀▀▀▀▀▀               \n```",
+        "height": 200,
+        "width": 540,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        920,
+        -200
+      ],
+      "id": "b9f5bbd4-5325-48c4-8cdc-98fb2149f180",
+      "name": "Sticky Note5"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "puxa os dados da vps1": {
+      "main": [
+        [
+          {
+            "node": "docker system prune -a",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger2": {
+      "main": [
+        [
+          {
+            "node": "puxa os dados da vps1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "docker system prune -a": {
+      "main": [
+        [
+          {
+            "node": "Execute Workflow1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1fc8639f-160f-4ab5-9807-8504b7b5222b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b2b5b6d0be1f5de4d03e2cb5edd7d4eb64cacd6f240be3360c36f8bf0a18f0a6"
+  },
+  "id": "US3V7HB1SSfIwWw6",
+  "tags": [
+    {
+      "createdAt": "2025-02-11T19:25:55.664Z",
+      "updatedAt": "2025-02-11T19:25:55.664Z",
+      "id": "0RlQcwCVuh4R4sIM",
+      "name": "🥷🏼 Ninja Automações"
+    }
+  ]
+}

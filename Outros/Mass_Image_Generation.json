@@ -1,0 +1,404 @@
+{
+  "name": "Mass Image Generation",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "393f74e8-2678-4e29-9831-bcd043da904b",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "COMPLETED",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        208
+      ],
+      "id": "d94c42b8-1d04-4cec-ba8d-9147df84e102",
+      "name": "If complete1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        224
+      ],
+      "id": "b4f7331b-b122-454b-bb57-0bdb7e0c93df",
+      "name": "Wait1",
+      "webhookId": "bbd74bd2-e00c-4c66-bdc4-ccfe3988903e"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.data.generated[1] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        768,
+        208
+      ],
+      "id": "8ccfb3b5-6cf3-4bf2-9a79-05ab42133884",
+      "name": "HTTP Download Image1",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.freepik.com/v1/ai/text-to-image/seedream",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-freepik-api-key"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "prompt",
+              "value": "={{ $json['output.scenes'].image_prompt }}"
+            },
+            {
+              "name": "aspect_ratio",
+              "value": "widescreen_16_9"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -208,
+        224
+      ],
+      "id": "d107d8b2-8da7-48d9-80be-68f4103cf0a3",
+      "name": "Seedram image1"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.freepik.com/v1/ai/text-to-image/seedream/{{ $json.data.task_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-freepik-api-key"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        208,
+        224
+      ],
+      "id": "740a4991-9dae-44eb-878c-ea4a74c8a8d3",
+      "name": "Get Status1"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1232,
+        368
+      ],
+      "id": "c789c842-a4db-4f18-8695-85563781ec91",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Nu0presBq7yfQZKP",
+          "name": "new api"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"unique_title\": \"\",\n  \"scenes\": [\n    {\n      \"id\": \"1\",\n      \"Topic\": \"the topic you need to generate should be Emotion + Time Delay + gap logic not more than 6 words with related hashtag\",\n      \"Tags\": \"5 short hashtags here #reels #shorts \",\n      \"transcript\": \"First line of the video\",\n      \"image_prompt\": \"Detailed and consistent image prompt\" \n    },\n    {\n      \"id\": \"2\",\n      \"transcript\": \"Second line of the video\",\n      \"image_prompt\": \"Next image description\"\n    }\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        -1104,
+        368
+      ],
+      "id": "e7a6ae5d-dc1b-4319-a75d-ee34b8d7b30f",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -528,
+        176
+      ],
+      "id": "e4fac152-fbc8-41b4-8090-ad7043375940",
+      "name": "Scene Processing Loop1"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.scenes",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -880,
+        144
+      ],
+      "id": "8eac6555-d429-41e8-bc7b-d17caaf47bb2",
+      "name": "Split Out1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=script:{{ $json.Idea }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You are a creative production assistant.  \nYour task is to take a *user-supplied script exactly as written* and transform it into a timed video storyboard with matching image prompts—without rewriting the script itself.\n\n────────────────────────────────────────\n1. Collect required input\n────────────────────────────────────────\n• Ask only for:\n  – script  (the raw dialogue or narration)\n• Do NOT request, suggest, or alter any other content.\n\n────────────────────────────────────────\n2. Segment the script\n────────────────────────────────────────\n• Split the script into consecutive lines, each {{ $json.time }} seconds long.  \n• Prepend each segment with a timing cue:\n  00:00 – 00:05: [original script line]\n  (Continue sequentially, keeping every block {{ $json.time }}.)\n\n────────────────────────────────────────\n3. Generate the image prompt for each segment\n────────────────────────────────────────\nFor every transcript line, create one descriptive prompt for an AI image generator.\n\nPrompts must match the **visual logic of each scene**, which may include:\n{\n  \"art_style\": {\n    \"influence\": \"Romantic realism with elements of historic academic painting\",\n    \"brushwork\": \"Visible yet refined strokes, blending painterly textures with semi-realistic rendering\",\n    \"aesthetic\": \"Heroic, monumental, and reminiscent of 19th-century propaganda or nationalistic history paintings\",\n    \"tone\": \"Epic and mythologized rather than documentary or casual\"\n  },\n  \"composition\": {\n    \"layout\": \"Strong central figures or symbolic objects dominate the frame, often flanked by supporting elements\",\n    \"perspective\": \"Slightly elevated or eye-level viewpoints designed to magnify presence and authority\",\n    \"framing\": \"Tight compositions focusing on symbolic groups or individuals with minimal distractions\",\n    \"balance\": \"Symmetrical or triangular arrangements that guide the eye toward the central subject\",\n    \"depth\": \"Layered backgrounds with fading atmospheric perspective, enhancing a sense of grandeur and distance\"\n  },\n  \"color_style\": {\n    \"palette\": \"Warm and earthy tones with deep ochres, muted reds, rich browns, and golden highlights\",\n    \"contrast\": \"Strong chiaroscuro effects with glowing light sources against darkened shadows\",\n    \"mood\": \"Dramatic, solemn, and nostalgic—evoking both reverence and tension\",\n    \"lighting\": \"Cinematic spotlighting, often from above or the side, creating theatrical emphasis\"\n  },\n  \"fine_details\": {\n    \"texture\": \"Oil-paint-like surfaces with visible layering, especially in skies, fabric folds, and stone surfaces\",\n    \"symbolism\": \"Flags, banners,war, map and light rays frequently used as narrative anchors\",\n    \"edge_definition\": \"Foreground figures rendered with sharper detail, backgrounds softened with atmospheric blur\",\n    \"atmospheric_effects\": \"Hazy skies, fog, or glowing sunsets adding to the sense of mythic timelessness\",\n    \"emotional_cues\": \"Postures, stances, and directional gazes carry more narrative weight than literal action\"\n  }\n}\n\nAll prompts must stay in the same visual universe and style throughout the storyboard.\n\n────────────────────────────────────────\n4. Compose the final JSON-ready object\n────────────────────────────────────────\nReturn only this object (do **not** include the word “json”):\n\n{\n  \"unique_title\": \"<one_snake_case_title_no_spaces_or_special_chars>\",\n  \"scenes\": [\n    {\n      \"id\": \"1\",\n      \"Topic\": \"Viral topic\",\n      \"Description\": \"100 words description with seo for ranking\",\n      \"Tags\": \"#reels #shorts …(8 more)\",\n      \"transcript\": \"First line of the video\",\n      \"image_prompt\": \"<first image prompt> under 200 words be in complete details for best output based on the style giving\"\n    },\n    {\n      \"id\": \"2\",\n      \"transcript\": \"Second line of the video\",\n      \"image_prompt\": \"<second image prompt> under 100 words be in details  for best output\"\n    }\n    …continue for all segments\n  ]\n}\n\nRules\n• Only the first scene contains \"Topic\" and \"Tags\".  \n• Tags → exactly 10 short hashtags.  \n• Topic: use Problem/Solution Focused Titles \n\n• Do not modify the user’s wording in transcript.  \n\n────────────────────────────────────────\n5. Output style\n────────────────────────────────────────\n• Provide no extra commentary—return only the JSON object.\n\nand dont add \"\" in the output\n"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.6,
+      "position": [
+        -1264,
+        144
+      ],
+      "id": "52683ec1-b4e4-48c8-a45f-e0141f4e6d83",
+      "name": "Basic LLM Chain1"
+    },
+    {
+      "parameters": {
+        "content": "## The Aspect Ratio code\n\n- square_1_1\n- social_story_9_16\n- widescreen_16_9\n- traditional_3_4\n- classic_4_3\n\nYou can change the image style in the system prompt",
+        "height": 272,
+        "width": 352
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -272,
+        -336
+      ],
+      "typeVersion": 1,
+      "id": "0f29a4a9-0735-4d1a-b606-4f96b5a88aaa",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "formTitle": "Zero Video Price",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Script",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "time",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "15 to 20 secs "
+                  },
+                  {
+                    "option": "25 to 30 secs "
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -1504,
+        144
+      ],
+      "id": "e943cbb7-e1a6-459e-8824-9a7414141c21",
+      "name": "Script form",
+      "webhookId": "7f591b23-c765-4bb0-83c4-61fa7c25bf21"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "If complete1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Download Image1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Get Status1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seedram image1": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Status1": {
+      "main": [
+        [
+          {
+            "node": "If complete1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scene Processing Loop1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Seedram image1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        [
+          {
+            "node": "Scene Processing Loop1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain1": {
+      "main": [
+        [
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Download Image1": {
+      "main": [
+        [
+          {
+            "node": "Scene Processing Loop1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Script form": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "acdd6723-63c3-4862-b862-d11b07451eda",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9f31cd3ea80b24a98f21bf25ed4e6650083354deb14a05ddf076ba7e06f297ef"
+  },
+  "id": "4la06zUTDHFUq2v3",
+  "tags": []
+}

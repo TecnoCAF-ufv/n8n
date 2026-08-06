@@ -1,0 +1,1069 @@
+{
+  "name": "Automation-Contract",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Cadastro do cliente",
+        "formDescription": "Esse é só o começo de uma jornada incrível ",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nome",
+              "placeholder": "Nome completo",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "CPF",
+              "fieldType": "number",
+              "placeholder": "Apenas números",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "RG",
+              "fieldType": "number",
+              "placeholder": "Apenas numeros",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "placeholder": "Seu melhor email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Estado Civil",
+              "placeholder": "Solteiro, casado, divorciado ...",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Celular",
+              "fieldType": "number",
+              "placeholder": "Apenas numeros",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Endereço",
+              "placeholder": "completo",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "CEP",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Estado",
+              "placeholder": "São Paulo, Rio de Janeiro ...",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Nacionalidade",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Arquivos",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -320,
+        224
+      ],
+      "id": "679bad58-84a5-4acd-95d6-7161205bbae8",
+      "name": "On form submission",
+      "webhookId": "f534f7fc-f689-48e7-843c-311fc5a286a5"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1b0f77e-f2f2-4ee5-9d34-b28e2e07963b",
+              "name": "Nome do cliente",
+              "value": "={{ $('On form submission').item.json.Nome }}",
+              "type": "string"
+            },
+            {
+              "id": "641cbbf3-dea0-49c1-a041-a410927acfc0",
+              "name": "CPF",
+              "value": "={{ $('On form submission').item.json.CPF }}",
+              "type": "string"
+            },
+            {
+              "id": "6151424c-573d-455a-a358-53b3cff1d88c",
+              "name": "RG",
+              "value": "={{ $('On form submission').item.json.RG }}",
+              "type": "string"
+            },
+            {
+              "id": "423400cd-5005-4dd9-9597-d204bc971dbe",
+              "name": "Email",
+              "value": "={{ $('On form submission').item.json.Email }}",
+              "type": "string"
+            },
+            {
+              "id": "3a705a45-16d4-4b98-b0c0-a9b2f71496d2",
+              "name": "Estado Civil",
+              "value": "={{ $('On form submission').item.json['Estado Civil'] }}",
+              "type": "string"
+            },
+            {
+              "id": "0bf0aa55-bda9-4c82-a1c1-de87589453fb",
+              "name": "Celular",
+              "value": "={{ $('On form submission').item.json.Celular }}",
+              "type": "string"
+            },
+            {
+              "id": "f4a9d205-47b3-45f3-b728-fc980c1bfc3b",
+              "name": "Endereço",
+              "value": "={{ $('On form submission').item.json['Endereço'] }}",
+              "type": "string"
+            },
+            {
+              "id": "25e92046-fd15-45bf-8638-fd64bffe02f6",
+              "name": "CEP",
+              "value": "={{ $('On form submission').item.json.CEP }}",
+              "type": "string"
+            },
+            {
+              "id": "5429fbfa-6848-48f1-bb15-66617de3caa6",
+              "name": "Estado",
+              "value": "={{ $('On form submission').item.json.Estado }}",
+              "type": "string"
+            },
+            {
+              "id": "5e5d58e5-aaaf-4d20-910c-f2d02831ec3a",
+              "name": "Nacionalidade",
+              "value": "={{ $('On form submission').item.json.Nacionalidade }}",
+              "type": "string"
+            },
+            {
+              "id": "55c04db3-2364-4215-857b-51433cb7650a",
+              "name": "Arquivos",
+              "value": "={{ $('On form submission').item.json.Arquivos }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        176,
+        224
+      ],
+      "id": "4a7010eb-0b48-4efb-827e-59a6ab38ee7c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "resource": "spreadsheet",
+        "title": "Contract",
+        "sheetsUi": {
+          "sheetValues": [
+            {
+              "title": "Contract"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        272,
+        -16
+      ],
+      "id": "dac79b9a-3c3d-4a92-9e49-8e3c8c58c405",
+      "name": "Cria Planilha com os dados do usuário",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "WtVqWh6o01C9vhFV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1WtXXAVIrnYP8fK5mJyWoDPiCav8c5LsOdn2UY0oNDjI/edit?usp=drivesdk",
+          "__regex": "https:\\/\\/(?:drive|docs)\\.google\\.com(?:\\/.*|)\\/d\\/([0-9a-zA-Z\\-_]+)(?:\\/.*|)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 641226640,
+          "mode": "list",
+          "cachedResultName": "Contract",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WtXXAVIrnYP8fK5mJyWoDPiCav8c5LsOdn2UY0oNDjI/edit#gid=641226640"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nome do cliente",
+              "displayName": "Nome do cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CPF",
+              "displayName": "CPF",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "RG",
+              "displayName": "RG",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Estado Civil",
+              "displayName": "Estado Civil",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Celular",
+              "displayName": "Celular",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Endereço",
+              "displayName": "Endereço",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CEP",
+              "displayName": "CEP",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nacionalidade",
+              "displayName": "Nacionalidade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Arquivos",
+              "displayName": "Arquivos",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "documentId",
+              "displayName": "documentId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "content",
+              "displayName": "content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        336,
+        224
+      ],
+      "id": "00777c7d-e2b1-426d-8396-b63d711058a3",
+      "name": "Adiciona o dado no final da planilha",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "WtVqWh6o01C9vhFV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "folderId": "1fIBxD7zkzewhenzBPAFqm80zCNuJXdUg",
+        "title": "teste"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        -32,
+        -16
+      ],
+      "id": "20fa9cc4-b6e0-4c60-9467-7e3fa67f1121",
+      "name": "Cria documento",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "6z4Q52EoFGAohvtg",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "fileId": {
+          "__rl": true,
+          "value": "1AgU6ZRGZDhQ9clD8_6gO_WJRNK4Dx_5lEsGNJydXMZE",
+          "mode": "list",
+          "cachedResultName": "teste",
+          "cachedResultUrl": "https://docs.google.com/document/d/1AgU6ZRGZDhQ9clD8_6gO_WJRNK4Dx_5lEsGNJydXMZE/edit?usp=drivesdk"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -160,
+        224
+      ],
+      "id": "fded5ba9-591d-4988-b3de-b786f648ffb9",
+      "name": "Update file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "WiRhLfISufHTm0ph",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "=1W5uBp7WlKO-YjWXrwxzCSQ0UEjrXah7Pa2Ds3_60NgQ",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "replaceAll",
+              "text": "={{ $('Template').item.json.content }}",
+              "replaceText": "={{ $json.textoFormatado }}",
+              "matchCase": true
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        704,
+        464
+      ],
+      "id": "9ade5314-6f27-4fde-99bf-5cdefa42f3f2",
+      "name": "Cria o contrato com base no forms",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "6z4Q52EoFGAohvtg",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1WtXXAVIrnYP8fK5mJyWoDPiCav8c5LsOdn2UY0oNDjI"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 641226640,
+          "mode": "list",
+          "cachedResultName": "Contract",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WtXXAVIrnYP8fK5mJyWoDPiCav8c5LsOdn2UY0oNDjI/edit#gid=641226640"
+        },
+        "options": {
+          "dataLocationOnSheet": {
+            "values": {
+              "rangeDefinition": "detectAutomatically",
+              "readRowsUntil": "firstEmptyRow"
+            }
+          },
+          "outputFormatting": {
+            "values": {
+              "general": "UNFORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          },
+          "returnFirstMatch": false
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        160,
+        464
+      ],
+      "id": "3144f2db-247c-448b-83e0-825ac9fc2fbb",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "WtVqWh6o01C9vhFV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "documentId": {
+          "__rl": true,
+          "value": "1WtXXAVIrnYP8fK5mJyWoDPiCav8c5LsOdn2UY0oNDjI",
+          "mode": "list",
+          "cachedResultName": "Contract",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WtXXAVIrnYP8fK5mJyWoDPiCav8c5LsOdn2UY0oNDjI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 641226640,
+          "mode": "list",
+          "cachedResultName": "Contract",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WtXXAVIrnYP8fK5mJyWoDPiCav8c5LsOdn2UY0oNDjI/edit#gid=641226640"
+        },
+        "startIndex": "={{ $json.row_number }}"
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        336,
+        464
+      ],
+      "id": "1237cbf1-e19f-4718-8dae-bde44d57aed7",
+      "name": "Delete rows or columns from sheet",
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "WtVqWh6o01C9vhFV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "={{ $json.id }}"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        -16,
+        224
+      ],
+      "id": "c1451357-c4c4-4222-b867-6dfe69c1ff58",
+      "name": "Template",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "6z4Q52EoFGAohvtg",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1eJYpgKtZ9Baj4p7x7h8hzD1bkYy3xkQeiMEzL0e0v-c",
+          "mode": "list",
+          "cachedResultName": "Contract2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1eJYpgKtZ9Baj4p7x7h8hzD1bkYy3xkQeiMEzL0e0v-c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1551502679,
+          "mode": "list",
+          "cachedResultName": "Contract2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1eJYpgKtZ9Baj4p7x7h8hzD1bkYy3xkQeiMEzL0e0v-c/edit#gid=1551502679"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nome do cliente": "={{ $('Edit Fields').item.json['Nome do cliente'] }}",
+            "CPF": "={{ $('Edit Fields').item.json.CPF }}",
+            "RG": "={{ $('Edit Fields').item.json.RG }}",
+            "Estado Civil": "={{ $('Edit Fields').item.json['Estado Civil'] }}",
+            "Email": "={{ $('Edit Fields').item.json.Email }}",
+            "Endereço": "={{ $('Edit Fields').item.json['Endereço'] }}",
+            "Celular": "={{ $('Edit Fields').item.json.Celular }}",
+            "CEP": "={{ $('Edit Fields').item.json.CEP }}",
+            "Estado": "={{ $('Edit Fields').item.json.Estado }}",
+            "Nacionalidade": "={{ $('Edit Fields').item.json.Nacionalidade }}",
+            "Arquivos": "={{ $('Edit Fields').item.json.Arquivos }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nome do cliente",
+              "displayName": "Nome do cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "CPF",
+              "displayName": "CPF",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "RG",
+              "displayName": "RG",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Estado Civil",
+              "displayName": "Estado Civil",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Celular",
+              "displayName": "Celular",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Endereço",
+              "displayName": "Endereço",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "CEP",
+              "displayName": "CEP",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Nacionalidade",
+              "displayName": "Nacionalidade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Arquivos",
+              "displayName": "Arquivos",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "USER_ENTERED",
+          "useAppend": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        512,
+        224
+      ],
+      "id": "223b5fe2-367f-4d47-ab80-f81ed7fee9b0",
+      "name": "Adiciona o dado no final da planilha1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "WtVqWh6o01C9vhFV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "spreadsheet",
+        "title": "Contract2",
+        "sheetsUi": {
+          "sheetValues": [
+            {
+              "title": "Contract2"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        528,
+        -16
+      ],
+      "id": "409a1b5d-b816-470d-bf69-24ac2702ba57",
+      "name": "Cria Planilha com dados permanentes",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "WtVqWh6o01C9vhFV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "1AgU6ZRGZDhQ9clD8_6gO_WJRNK4Dx_5lEsGNJydXMZE",
+          "mode": "list",
+          "cachedResultName": "teste",
+          "cachedResultUrl": "https://docs.google.com/document/d/1AgU6ZRGZDhQ9clD8_6gO_WJRNK4Dx_5lEsGNJydXMZE/edit?usp=drivesdk"
+        },
+        "name": "={{ $('Get row(s) in sheet').item.json.CPF }} - Contrato",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        880,
+        464
+      ],
+      "id": "bf0ff2a1-275d-498f-9b53-1e732dc9dcdf",
+      "name": "Copy file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "WiRhLfISufHTm0ph",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sheetId": "1WtXXAVIrnYP8fK5mJyWoDPiCav8c5LsOdn2UY0oNDjI",
+        "range": "A:K",
+        "dataStartRow": 2,
+        "options": {
+          "valueRenderMode": "FORMATTED_VALUE"
+        }
+      },
+      "id": "37aaf66f-04f2-41fa-b1ef-3a0a93acb3b8",
+      "name": "Google Sheets - Ler Linhas",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [
+        704,
+        224
+      ],
+      "alwaysOutputData": false,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "WtVqWh6o01C9vhFV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1WtXXAVIrnYP8fK5mJyWoDPiCav8c5LsOdn2UY0oNDjI"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 641226640,
+          "mode": "list",
+          "cachedResultName": "Contract",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WtXXAVIrnYP8fK5mJyWoDPiCav8c5LsOdn2UY0oNDjI/edit#gid=641226640"
+        },
+        "options": {
+          "dataLocationOnSheet": {
+            "values": {
+              "rangeDefinition": "detectAutomatically",
+              "readRowsUntil": "firstEmptyRow"
+            }
+          },
+          "outputFormatting": {
+            "values": {
+              "general": "UNFORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          },
+          "returnFirstMatch": false
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1072,
+        224
+      ],
+      "id": "16e74b98-0867-409a-8cb7-77490dca1dda",
+      "name": "Get row(s) in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "WtVqWh6o01C9vhFV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "countUnique",
+              "field": "row_number",
+              "includeEmpty": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        -272,
+        480
+      ],
+      "id": "b45eb547-244c-40b4-9aef-b3af7b418fc6",
+      "name": "Summarize"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d1fc1797-597c-4af2-b222-f45444330c0f",
+              "leftValue": "={{ $json.unique_count_row_number }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -64,
+        480
+      ],
+      "id": "242e2638-99d2-42dd-af5f-50eb479d2b77",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\n\nfor (const item of $input.all()) {\n  // Texto base vindo do campo \"Template\" (usa teste.pdf que contém placeholders e negritos)\n  let texto = $('Template').first().json.content || \"\";\n\n  // Pega todos os valores do Edit Fields\n  const editFields = $('Edit Fields').first().json;\n\n  const nomeCliente   = editFields['Nome do cliente']   || \"NOME NÃO INFORMADO\";\n  const cpf           = editFields['CPF']               || \"CPF NÃO INFORMADO\";\n  const rg            = editFields['RG']                || \"RG NÃO INFORMADO\";\n  const email         = editFields['Email']             || \"EMAIL NÃO INFORMADO\";\n  const estadoCivil   = editFields['Estado Civil']      || \"ESTADO CIVIL NÃO INFORMADO\";\n  const celular       = editFields['Celular']           || \"CELULAR NÃO INFORMADO\";\n  const endereco      = editFields['Endereço']          || \"ENDEREÇO NÃO INFORMADO\";\n  const cep           = editFields['CEP']               || \"CEP NÃO INFORMADO\";\n  const estado        = editFields['Estado']            || \"ESTADO NÃO INFORMADO\";\n  const nacionalidade = editFields['Nacionalidade']     || \"NACIONALIDADE NÃO INFORMADA\";\n\n  // Substitui os placeholders **MANTENDO OS NEGRITOS** do template\n  // Note que os placeholders no template estão dentro de negrito: **CONTRATANTE: [nome-cliente]**\n  // Queremos substituir apenas o placeholder, mantendo os ** ao redor\n  texto = texto.replace(/\\*\\*CONTRATANTE:\\*\\* \\[nome-cliente\\]/gi, `**CONTRATANTE:** ${nomeCliente}`);\n  texto = texto.replace(/\\*\\*\\[nome-cliente\\]\\*\\*/gi, `**${nomeCliente}**`); // Para a assinatura\n  texto = texto.replace(/\\[nome-cliente\\]/gi, nomeCliente); // Fallback para qualquer outro lugar sem negrito\n\n  // Substitui os demais placeholders, mantendo a formatação original do template\n  texto = texto.replace(/\\[nacionalidade-cliente\\]/gi, nacionalidade);\n  texto = texto.replace(/\\[estado-civil\\]/gi, estadoCivil);\n  texto = texto.replace(/\\[cpf-cliente\\]/gi, cpf);\n  texto = texto.replace(/\\[rg-cliente\\]/gi, rg);\n  texto = texto.replace(/\\[endereço-cliente\\]/gi, endereco);\n  texto = texto.replace(/\\[cep-cliente\\]/gi, cep);\n  // Adicione outras substituições conforme necessário...\n\n  results.push({\n    json: {\n      textoFormatado: texto\n    }\n  });\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        512,
+        464
+      ],
+      "id": "993a7110-00dc-4055-9520-54131d6d1c1c",
+      "name": "Detecta e Formata de acordo"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Update file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Adiciona o dado no final da planilha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Adiciona o dado no final da planilha": {
+      "main": [
+        [
+          {
+            "node": "Adiciona o dado no final da planilha1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update file": {
+      "main": [
+        [
+          {
+            "node": "Template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cria o contrato com base no forms": {
+      "main": [
+        [
+          {
+            "node": "Copy file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Delete rows or columns from sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete rows or columns from sheet": {
+      "main": [
+        [
+          {
+            "node": "Detecta e Formata de acordo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Template": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Adiciona o dado no final da planilha1": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets - Ler Linhas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copy file": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets - Ler Linhas": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detecta e Formata de acordo": {
+      "main": [
+        [
+          {
+            "node": "Cria o contrato com base no forms",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d1a4f075-c7bc-4e4e-a5e6-a66745ee5534",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "60ce316a8be73403d2f6a4a1dfb302f8c015cce02eb343b041364b738c28e8b9"
+  },
+  "id": "eMd8V9yHOgengcFp",
+  "tags": []
+}

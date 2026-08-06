@@ -1,0 +1,219 @@
+{
+  "name": "Relatório de Público",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "e02b9ec7-97d4-4853-b372-2721bb1bc87d",
+      "name": "Inicio",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        -800,
+        380
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "graphApiVersion": "v20.0",
+        "node": "=act_{{ $json.id_conta_anuncio }}",
+        "edge": "insights",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "time_increment",
+                "value": "1"
+              },
+              {
+                "name": "breakdowns",
+                "value": "age,gender"
+              },
+              {
+                "name": "time_range",
+                "value": "={\n  \"since\":\"{{ $json.data_inicial }}\",\n  \"until\":\"{{ $json.data_final }}\"\n}"
+              },
+              {
+                "name": "limit",
+                "value": "3000"
+              }
+            ]
+          }
+        }
+      },
+      "id": "d88fe087-f79b-4741-9d4d-dd29fb3975fb",
+      "name": "Ads por periodo",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "position": [
+        -220,
+        380
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "2yaTMAozVkadJRYb",
+          "name": "Facebook Graph account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\"use strict\";\nconst flatData = $input.item.json.data;\nconst grouped = {};\n\nflatData.forEach(entry => {\n    const date = entry.date_start;\n    const age = entry.age;\n    const gender = entry.gender;\n    const impressions = parseInt(entry.impressions, 10);\n    const spend = parseFloat(entry.spend);\n\n    if (!grouped[date]) grouped[date] = {};\n    if (!grouped[date][age]) grouped[date][age] = {};\n    if (!grouped[date][age][gender]) {\n        grouped[date][age][gender] = { impressions: 0, spend: 0 };\n    }\n\n    grouped[date][age][gender].impressions += impressions;\n    grouped[date][age][gender].spend += spend;\n});\n\n// Format message for WhatsApp\nfunction formatNumber(num, isMoney = false) {\n    return isMoney\n        ? `R$ ${num.toFixed(2).replace('.', ',')}`\n        : num.toLocaleString('pt-BR');\n}\n\nconst genderEmoji = {\n    female: '👩‍🦰',\n    male: '👨',\n    unknown: '❓'\n};\n\nlet message = \"\";\n\nObject.keys(grouped).forEach(date => {\n    message += `📊 *Relatório de Desempenho - ${date}*\\n\\n`;\n\n    const ages = grouped[date];\n    Object.keys(ages).forEach(age => {\n        message += `👤 *Idade: ${age}*\\n`;\n\n        const genders = ages[age];\n        Object.keys(genders).forEach(gender => {\n            const data = genders[gender];\n            const cpm = data.impressions > 0 ? (data.spend / data.impressions) * 1000 : 0;\n            message += `- ${genderEmoji[gender] || '❓'} ${gender.charAt(0).toUpperCase() + gender.slice(1)}: `;\n            message += `${formatNumber(data.impressions)} imp | ${formatNumber(data.spend, true)} | CPM: ${formatNumber(cpm, true)}\\n`;\n        });\n\n        message += `\\n`;\n    });\n\n    message += `\\n`;\n});\n\nreturn [{ json: { message } }];\n"
+      },
+      "id": "ec6cf8eb-97dd-4dbf-b5bc-72b012dbf5c0",
+      "name": "Agrupa Dados por Criativo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -20,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cf5aee8d-062b-4c46-a97c-376ae751f946",
+              "name": "data_inicial",
+              "value": "={{$today.minus({days: 1}).toFormat('yyyy-MM-dd')}}",
+              "type": "string"
+            },
+            {
+              "id": "63ea1ad5-00b5-4733-b59e-644a91a68732",
+              "name": "data_final",
+              "value": "={{$today.minus({days: 0}).toFormat('yyyy-MM-dd')}}",
+              "type": "string"
+            },
+            {
+              "id": "690fbc7a-9f15-4f70-8eef-10aa12625d55",
+              "name": "id_conta_anuncio",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "315f2521-e074-43f0-8c33-6db61c9f57dd",
+              "name": "action_type",
+              "value": "purchase",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3d1d579a-d561-4729-a901-3fcf5b4940e0",
+      "name": "Dados Iniciais",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -580,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Dados\n- Data Inicio\n- Data Final\n- Id Conta de Anúncios\n- Evento de Conversão",
+        "height": 355,
+        "color": 3
+      },
+      "id": "46f1f85b-7e7d-482a-a1d5-460fad0508f7",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Monta Relatório\nAqui é só adicionar seu método preferido de envio depois do último node:\n- Email\n- Whatsapp\n- Telegram\n- Slack \n- Etc...",
+        "height": 461,
+        "width": 704,
+        "color": 4
+      },
+      "id": "c850bdf2-866c-4fb1-97af-7ce4ec3a933b",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -380,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "```\n███▄▄▄▄    ▄█  ███▄▄▄▄        ▄█    ▄████████ \n███▀▀▀██▄ ███  ███▀▀▀██▄     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███ ▀███████████ \n███   ███ ███  ███   ███     ███   ███    ███ \n███   ███ ███  ███   ███     ███   ███    ███ \n ▀█   █▀  █▀    ▀█   █▀  █▄ ▄███   ███    █▀  \n                         ▀▀▀▀▀▀               \n```",
+        "height": 200,
+        "width": 540,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -340,
+        -20
+      ],
+      "id": "63821f78-5f1a-45bd-8c4e-8cacff1a43ce",
+      "name": "Sticky Note5"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Inicio": {
+      "main": [
+        [
+          {
+            "node": "Dados Iniciais",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ads por periodo": {
+      "main": [
+        [
+          {
+            "node": "Agrupa Dados por Criativo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agrupa Dados por Criativo": {
+      "main": [
+        []
+      ]
+    },
+    "Dados Iniciais": {
+      "main": [
+        [
+          {
+            "node": "Ads por periodo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0565f865-3ed7-4aa3-adf7-f842bc6f946a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b2b5b6d0be1f5de4d03e2cb5edd7d4eb64cacd6f240be3360c36f8bf0a18f0a6"
+  },
+  "id": "xOBrD6Yxy10kAOvu",
+  "tags": [
+    {
+      "createdAt": "2025-02-11T19:25:55.664Z",
+      "updatedAt": "2025-02-11T19:25:55.664Z",
+      "id": "0RlQcwCVuh4R4sIM",
+      "name": "🥷🏼 Ninja Automações"
+    }
+  ]
+}

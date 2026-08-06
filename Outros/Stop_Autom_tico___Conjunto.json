@@ -1,0 +1,390 @@
+{
+  "name": "Stop Automático | Conjunto",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "82addc72-8fb6-47f1-b9db-15b07c6de154",
+      "name": "Inicio",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        -840,
+        480
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cf5aee8d-062b-4c46-a97c-376ae751f946",
+              "name": "data_inicial",
+              "value": "={{$today.minus({days: 7}).toFormat('yyyy-MM-dd')}}",
+              "type": "string"
+            },
+            {
+              "id": "63ea1ad5-00b5-4733-b59e-644a91a68732",
+              "name": "data_final",
+              "value": "={{$today.minus({days: 0}).toFormat('yyyy-MM-dd')}}",
+              "type": "string"
+            },
+            {
+              "id": "690fbc7a-9f15-4f70-8eef-10aa12625d55",
+              "name": "id_conta_anuncio",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "315f2521-e074-43f0-8c33-6db61c9f57dd",
+              "name": "action_type",
+              "value": "purchase",
+              "type": "string"
+            },
+            {
+              "id": "df4c47c7-4527-4943-8af9-871ebacde37c",
+              "name": "max_cpa",
+              "value": "40",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7261716f-feb3-4063-ac8a-2b41533036d9",
+      "name": "Dados Iniciais",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -600,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Dados\n- Data Inicio\n- Data Final\n- Id Conta de Anúncios\n- Evento de Conversão",
+        "height": 395,
+        "width": 220,
+        "color": 3
+      },
+      "id": "d8366490-1d54-43c6-b72f-4682936c00b5",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -660,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Filtra campanhas\n- Que ja tiveram conversão\n- CPA > Limite",
+        "height": 403,
+        "width": 228,
+        "color": 5
+      },
+      "id": "13b4d252-dd0a-4194-b9ba-2aebe38dba3e",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Para Anúncios com CPA maior que limite\nNesse exemplo, estou usando um limite de CPA de R$40,00",
+        "height": 401,
+        "width": 704,
+        "color": 4
+      },
+      "id": "18487a0e-1784-422b-849d-44a5dc5bfc0c",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "```\n███▄▄▄▄    ▄█  ███▄▄▄▄        ▄█    ▄████████ \n███▀▀▀██▄ ███  ███▀▀▀██▄     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███   ███    ███ \n███   ███ ███▌ ███   ███     ███ ▀███████████ \n███   ███ ███  ███   ███     ███   ███    ███ \n███   ███ ███  ███   ███     ███   ███    ███ \n ▀█   █▀  █▀    ▀█   █▀  █▄ ▄███   ███    █▀  \n                         ▀▀▀▀▀▀               \n```",
+        "height": 200,
+        "width": 540,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -360,
+        20
+      ],
+      "id": "88f19669-0f76-4db2-a3ad-14ac28060813",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        300,
+        440
+      ],
+      "id": "d5ac6e34-6f9b-43dd-8fef-e597d17c4ec7",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v20.0",
+        "node": "={{ $json.adset_id }}",
+        "edge": "=",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "status",
+                "value": "PAUSED"
+              }
+            ]
+          }
+        }
+      },
+      "id": "09742a2d-b453-4d6e-9ee8-03413b46ae71",
+      "name": "Ads por periodo1",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "position": [
+        580,
+        460
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "2yaTMAozVkadJRYb",
+          "name": "Facebook Graph account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "graphApiVersion": "v20.0",
+        "node": "=act_{{ $json.id_conta_anuncio }}",
+        "edge": "insights",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "time_increment",
+                "value": "1"
+              },
+              {
+                "name": "level",
+                "value": "adset"
+              },
+              {
+                "name": "time_range",
+                "value": "={\n  \"since\":\"{{ $json.data_inicial }}\",\n  \"until\":\"{{ $json.data_final }}\"\n}"
+              },
+              {
+                "name": "fields",
+                "value": "=campaign_id,\ncampaign_name,\nadset_id,\nadset_name,\nad_id,\nad_name,\nspend,\nimpressions,\nclicks,\ncpc,\ncpm,\ncpp,\nctr,\nobjective,\nreach,\nfrequency,\nactions"
+              },
+              {
+                "name": "limit",
+                "value": "3000"
+              }
+            ]
+          }
+        }
+      },
+      "id": "fd03b180-2f0e-48f4-91bf-72f333860fcc",
+      "name": "Conjuntos por Período",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "position": [
+        -360,
+        480
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "2yaTMAozVkadJRYb",
+          "name": "Facebook Graph account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2ba0ea88-8e13-440a-a744-b357b82da589",
+              "leftValue": "={{ $json.cpv }}",
+              "rightValue": 40,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "3625dd2f-9761-45b4-a676-9abaa7b8a393",
+              "leftValue": "={{ $json.action.value }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "d46ce9f1-9c48-452c-8d66-b32436894f8a",
+      "name": "Filtro1",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        20,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\"use strict\";\nfunction aggregateCampaignsByAdsetId(campaigns, action_type) {\n    const adsetMap = {};\n    campaigns.forEach((campaign) => {\n        if (parseFloat(campaign.spend) > 0) {\n            const adsetId = campaign.adset_id;\n            if (!adsetMap[adsetId]) {\n                adsetMap[adsetId] = {\n                    adset_name: campaign.adset_name,\n                    spend: 0,\n                    impressions: 0,\n                    clicks: 0,\n                    reach: 0,\n                    frequency: [],\n                    cpc: [],\n                    cpm: [],\n                    ctr: [],\n                    actions: {},\n                    count: 0\n                };\n            }\n            adsetMap[adsetId].spend += parseFloat(campaign.spend);\n            adsetMap[adsetId].impressions += parseInt(campaign.impressions, 10);\n            adsetMap[adsetId].clicks += parseInt(campaign.clicks, 10);\n            adsetMap[adsetId].reach += parseInt(campaign.reach, 10);\n            adsetMap[adsetId].cpc.push(parseInt(campaign.clicks, 10) === 0 ? 0 : parseFloat(campaign.cpc));\n            adsetMap[adsetId].frequency.push(parseFloat(campaign.frequency));\n            adsetMap[adsetId].cpm.push(parseFloat(campaign.cpm));\n            adsetMap[adsetId].ctr.push(parseFloat(campaign.ctr));\n\n            if (campaign.actions) {\n                const linkClickAction = campaign.actions.find(action => action.action_type === \"link_click\");\n                if (linkClickAction) {\n                    adsetMap[adsetId].actions[\"link_click\"] = (adsetMap[adsetId].actions[\"link_click\"] || 0) + Number(linkClickAction.value);\n                } else {\n                    adsetMap[adsetId].actions[\"link_click\"] = adsetMap[adsetId].actions[\"link_click\"] || 0;\n                }\n\n                const specificAction = campaign.actions.find(action => action.action_type === action_type);\n                if (specificAction) {\n                    adsetMap[adsetId].actions[action_type] = (adsetMap[adsetId].actions[action_type] || 0) + Number(specificAction.value);\n                } else {\n                    adsetMap[adsetId].actions[action_type] = adsetMap[adsetId].actions[action_type] || 0;\n                }\n            } else {\n                adsetMap[adsetId].actions[\"link_click\"] = adsetMap[adsetId].actions[\"link_click\"] || 0;\n                adsetMap[adsetId].actions[action_type] = adsetMap[adsetId].actions[action_type] || 0;\n            }\n\n            adsetMap[adsetId].count++;\n        }\n    });\n\n    return Object.keys(adsetMap).map((adsetId) => {\n        const data = adsetMap[adsetId];\n        const aggregatedActions = Object.keys(data.actions).map((actionType) => ({\n            action_type: actionType,\n            value: data.actions[actionType]\n        }));\n        const link_clicks = data.actions[\"link_click\"] || 0;\n        const action = aggregatedActions.find(action => action.action_type !== \"link_click\") || { action_type: action_type, value: 0 };\n\n        return {\n            adset_id: adsetId,\n            adset_name: data.adset_name,\n            spend: data.spend,\n            impressions: data.impressions,\n            clicks: link_clicks,\n            reach: data.reach,\n            cpc: link_clicks === 0 ? 0 : (data.spend || 0) / link_clicks,\n            cpm: (data.impressions === 0 ? 0 : (data.spend / data.impressions) * 1000),\n            ctr: (data.impressions === 0 ? 0 : (link_clicks / data.impressions) * 100),\n            frequency: (data.reach === 0 ? 0 : data.impressions / data.reach),\n            cpv: action_type === $node[\"Dados Iniciais\"].json[\"action_type\"]\n                ? (action?.value === 0 ? 0 : data.spend / action.value)\n                : undefined,\n            action: action\n        };\n    });\n}\n\nreturn aggregateCampaignsByAdsetId($input.all()[0].json.data, $node[\"Dados Iniciais\"].json[\"action_type\"]);\n"
+      },
+      "id": "80409865-a63a-4b39-bf57-8ba0ecb33728",
+      "name": "Agrupa Dados por Conjuntos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -200,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Busca Dados da Meta\n- Busca Dados na API\n- Formata dados agrupados por Conjunto de Anúncios",
+        "height": 403,
+        "width": 368,
+        "color": 5
+      },
+      "id": "abb5e975-0711-4e7c-a674-397abf0f5742",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        260
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Inicio": {
+      "main": [
+        [
+          {
+            "node": "Dados Iniciais",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados Iniciais": {
+      "main": [
+        [
+          {
+            "node": "Conjuntos por Período",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Ads por periodo1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ads por periodo1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conjuntos por Período": {
+      "main": [
+        [
+          {
+            "node": "Agrupa Dados por Conjuntos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtro1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agrupa Dados por Conjuntos": {
+      "main": [
+        [
+          {
+            "node": "Filtro1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "4f0b031f-08e9-468a-8668-b422942647d4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b2b5b6d0be1f5de4d03e2cb5edd7d4eb64cacd6f240be3360c36f8bf0a18f0a6"
+  },
+  "id": "GBIIpMhC3IId8zMa",
+  "tags": [
+    {
+      "createdAt": "2025-02-11T19:25:55.664Z",
+      "updatedAt": "2025-02-11T19:25:55.664Z",
+      "id": "0RlQcwCVuh4R4sIM",
+      "name": "🥷🏼 Ninja Automações"
+    }
+  ]
+}

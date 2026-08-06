@@ -1,0 +1,216 @@
+{
+  "name": "Erro Zap",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        0
+      ],
+      "id": "c4b1de3e-e2de-43a7-bfda-3022cdcf1a5f",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Map').item.json.url_evo }}/message/sendText/{{ $('Map').item.json.instancia_evo }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Map').item.json.api_key }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $('Map').item.json.number }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.cleanedText }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6b495971-de61-4c14-b6d9-29c811b38ac0",
+      "name": "Enviar Mensagem WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1060,
+        0
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1689ad8d-e7ca-4a19-9298-39529f4abef2",
+              "name": "url_evo",
+              "value": "https://api.ninjadasautomacoes.com",
+              "type": "string"
+            },
+            {
+              "id": "cd5ccd6f-4b8f-442a-98ec-27068f1a3e3c",
+              "name": "instancia_evo",
+              "value": "Ninja",
+              "type": "string"
+            },
+            {
+              "id": "12af072e-94ad-44f2-967d-f341aa9c7c1c",
+              "name": "api_key",
+              "value": "4B7813F2E9A1-4A19-8F24-F1ECC0D12018",
+              "type": "string"
+            },
+            {
+              "id": "1c08720a-203b-4f9a-98dc-83b6f8526cc3",
+              "name": "number",
+              "value": "+5521920449520",
+              "type": "string"
+            },
+            {
+              "id": "3adc147a-0961-42e6-a7ff-89821072ccfe",
+              "name": "execution.error.message",
+              "value": "={{ $json.execution.error.message }}",
+              "type": "string"
+            },
+            {
+              "id": "d225d6b7-d35e-4e98-adc0-0258c4c7d974",
+              "name": "execution.error.stack",
+              "value": "={{ $json.execution.error.stack }}",
+              "type": "string"
+            },
+            {
+              "id": "73d322a2-3e46-480a-b159-712368673e76",
+              "name": "workflow.name",
+              "value": "={{ $json.workflow.name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        100,
+        0
+      ],
+      "id": "efe7cbc8-9ed2-4dfe-b220-197ec3d2737d",
+      "name": "Map"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Faça um resumo formatado do erro a seguir, com o Nome do workflow em destaque, descrição do erro, açoes recomendadas e observacoes.\nNão use formatação markdown, use apenas negrito\n\nWorkflow: {{ $json.workflow.name }}\nMessage:  {{ $json.execution.error.message }}\n\nStack: {{ $json.execution.error.stack }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        380,
+        0
+      ],
+      "id": "2bd34be8-62af-4565-8590-c8d7c3e57acf",
+      "name": "OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "S1zpps4U57o1WLOR",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Retrieve text input from the previous node\nconst text = $input.first().json?.message?.content;\n\n// Check if text exists and is a string\nif (typeof text !== 'string' || !text.trim()) {\n  throw new Error(\"Invalid input: Expected a non-empty string in $input.first().json.message.content\");\n}\n\n// Clean text: Remove quotes but keep structure intact\nlet cleanedText = text.replace(/[\"']/g, '');\n\n// Replace all occurrences of **text** with *text*\ncleanedText = cleanedText.replace(/\\*\\*(.*?)\\*\\*/g, '*$1*');\n\n// Return the cleaned text\nreturn [{ json: { cleanedText } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        20
+      ],
+      "id": "d382b93f-7b3d-4fe2-a6cb-f46b05700d4f",
+      "name": "Code"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Map",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map": {
+      "main": [
+        [
+          {
+            "node": "OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Enviar Mensagem WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "664b86cc-cebb-4740-8c1c-df763493f521",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b2b5b6d0be1f5de4d03e2cb5edd7d4eb64cacd6f240be3360c36f8bf0a18f0a6"
+  },
+  "id": "PZbAmGdmNp6DF9Jf",
+  "tags": []
+}
